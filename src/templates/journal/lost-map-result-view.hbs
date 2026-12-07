@@ -1,32 +1,32 @@
-{{#if data.title.show}}
-<header class="journal-page-header">
-    <h{{data.title.level}}>{{data.name}}</h{{data.title.level}}>
-</header>
-{{/if}}
-<section class="journal-page-content">
-    <div class="fgl-result-text">
-        {{{content}}}
-    </div>
-    <hr />
-    <div class="fgl-roll-results">
-        {{localize "foundry-getting-lost.result.rolls"}}: {{formattedRolls}}
-    </div>
-    <div class="fgl-actions-row">
-        <button class="fgl-button {{#if linesVisible}}active{{/if}}" data-action="toggle-divisions">
-            <span class="active-text">{{localize "foundry-getting-lost.result.hideDivisions"}}</span>
-            <span class="inactive-text">{{localize "foundry-getting-lost.result.showDivisions"}}</span>
-        </button>
-    </div>
-    <div class="fgl-lost-map-container">
-        <div class="fgl-lost-map-wrapper">
-            <img src="{{system.mapImage}}" width="100%" />
-            {{#if lines}}
-                {{#each lines}}
-                    <div class="fgl-lost-map-division {{#if ../linesVisible}}visible{{/if}} vertical" style="--division-percent:{{percent}}%;--division-color:{{color}};"></div>
-                    <div class="fgl-lost-map-division {{#if ../linesVisible}}visible{{/if}} horizontal" style="--division-percent:{{percent}}%;--division-color:{{color}};"></div>
-                {{/each}}
-            {{/if}}
-            <div class="fgl-lost-map-result" style="--result-percent: {{percent}}%;--result-top: {{coordinates.top}}%;--result-left: {{coordinates.left}}%"></div>
+<div>
+    {{#if title.show}}
+    <header class="journal-page-header">
+        <h{{title.level}}>{{name}}</h{{title.level}}>
+    </header>
+    {{/if}}
+    <section class="journal-page-content">
+        <div class="fgl-result-text">
+            {{!-- text.enriched is the page text run through TextEditor.enrichHTML (secrets only for owners), so it is safe to render unescaped. --}}
+            {{{text.enriched}}}
         </div>
-    </div>
-</section>
+        <hr />
+        <div class="fgl-roll-results">
+            {{localize "foundry-getting-lost.result.rolls"}}: {{#each rolls}}{{value}} ({{label}}){{#unless @last}}, {{/unless}}{{/each}}
+        </div>
+        <div class="fgl-actions-row">
+            <button type="button" class="fgl-button {{#if linesVisible}}active{{/if}}" data-action="toggleDivisions">
+                <span class="active-text">{{localize "foundry-getting-lost.result.hideDivisions"}}</span>
+                <span class="inactive-text">{{localize "foundry-getting-lost.result.showDivisions"}}</span>
+            </button>
+        </div>
+        <div class="fgl-lost-map-container">
+            <div class="fgl-lost-map-wrapper">
+                <img src="{{system.mapImage}}" alt="{{name}}" />
+                {{#each lines}}
+                    <div class="fgl-lost-map-division fgl-division-{{colorIndex}} {{orientation}} {{#if ../linesVisible}}visible{{/if}}" style="--division-percent:{{percent}}%;"></div>
+                {{/each}}
+                <div class="fgl-lost-map-result" style="--result-percent:{{percent}}%;--result-top:{{coordinates.top}}%;--result-left:{{coordinates.left}}%;"></div>
+            </div>
+        </div>
+    </section>
+</div>

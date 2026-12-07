@@ -1,12 +1,9 @@
 {
   "TYPES.JournalEntryPage.foundry-getting-lost.lostMap": "Lost Map",
   "TYPES.JournalEntryPage.foundry-getting-lost.lostMapResult": "Lost Map Result",
-  "foundry-getting-lost.lostMap": "Lost Map",
-  "foundry-getting-lost.lostMapResult": "Lost Map Result",
   "foundry-getting-lost.run": "Run Lost Map",
   "foundry-getting-lost.sheet.lostMap": "Lost Map",
   "foundry-getting-lost.sheet.lostMapResult": "Lost Map Result",
-  "foundry-getting-lost.sheet.title": "Lost Map Configuration",
   "foundry-getting-lost.sheet.flavorText": "Flavor Text",
   "foundry-getting-lost.sheet.mapImage": "Map Image",
   "foundry-getting-lost.sheet.notSet": "Not Set",
@@ -29,5 +26,9 @@
   "foundry-getting-lost.notifications.notAllowed": "You do not have permission to run this Lost Map.",
   "foundry-getting-lost.notifications.createFailed": "Could not create the Lost Map result page.",
   "foundry-getting-lost.notifications.chatFailed": "The result page was created, but the roll could not be posted to chat.",
-  "foundry-getting-lost.notifications.showFailed": "The result page was created, but it could not be shown to players."
+  "foundry-getting-lost.notifications.showFailed": "The result page was created, but it could not be shown to players.",
+  "foundry-getting-lost.quadrant.NW": "North-West",
+  "foundry-getting-lost.quadrant.NE": "North-East",
+  "foundry-getting-lost.quadrant.SE": "South-East",
+  "foundry-getting-lost.quadrant.SW": "South-West"
 }

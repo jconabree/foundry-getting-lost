@@ -1,9 +1,12 @@
+import { guard } from './guard.js';
+import { registerModule } from './registration.js';
 import settings from './settings.js';
-import lostMaps from './lostMaps.js';
 
-CONFIG.debug.hooks = true;
-
-Hooks.once('init', function () {
+const onInit = guard(() => {
     settings.init();
-    lostMaps.init();
+    registerModule();
+});
+
+Hooks.once('init', () => {
+    void onInit();
 });

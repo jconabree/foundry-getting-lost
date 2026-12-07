@@ -1,98 +1,129 @@
-.fgl-lost-map-wrapper {
-    position: relative;
-    width: 100%;
-}
+.fgl-lost-map-page {
+    --fgl-division-1: #ff5733;
+    --fgl-division-2: #33ff57;
+    --fgl-division-3: #3357ff;
+    --fgl-division-4: #f7dc6f;
+    --fgl-division-5: #af7ac5;
+    --fgl-division-6: #48c9b0;
 
-.fgl-result-text {
-    font-size: 1rem;
-    margin: 1rem 0;
-}
-
-.fgl-roll-results {
-    font-size: 0.75rem;
-    margin: 0.5rem 0;
-}
-
-.fgl-actions-row {
-    display: flex;
-    justify-content: end;
-}
-
-.fgl-actions-row .fgl-button {
-    font-size: 0.75rem;
-}
-
-.fgl-button {
-    width: auto;
-    margin-bottom: 0.625em;
-}
-
-.fgl-button.inline-action {
-    line-height: 1.25rem;
-    font-size: 0.75rem;
-    margin-left: 0.75rem;
-    margin-bottom: 0;
-}
-
-.fgl-button > span.inactive-text {
-    display: block;
-}
-
-.fgl-button > span.active-text {
-    display: none;
-}
-
-.fgl-button.active > span.inactive-text {
-    display: none;
-}
-
-.fgl-button.active > span.active-text {
-    display: block;
-}
-
-.fgl-lost-map-division {
-    display: none;
-    position: absolute;
-    background-color: var(--division-color);
-    --division-size: 2px;
-
-    &.horizontal {
-        left: 0;
-        top: var(--division-percent);
+    .fgl-lost-map-wrapper {
+        position: relative;
         width: 100%;
-        height: var(--division-size);
-        transform: translateY(-50%);
+
+        & img {
+            width: 100%;
+        }
     }
 
-    &.vertical {
-        left: var(--division-percent);
-        top: 0;
-        width: var(--division-size);
-        height: 100%;
-        transform: translateX(-50%);
+    .fgl-result-text {
+        font-size: 1rem;
+        margin: 1rem 0;
     }
-}
 
-.fgl-lost-map-division.visible {
-    display: block;
-}
+    .fgl-roll-results {
+        font-size: 0.75rem;
+        margin: 0.5rem 0;
+    }
 
-.fgl-lost-map-result {
-    background-color: rgba(255, 0, 255, 0.4);
-    width: var(--result-percent);
-    height: var(--result-percent);
-    position: absolute;
-    top: var(--result-top);
-    left: var(--result-left);
-}
+    .fgl-actions-row {
+        display: flex;
+        justify-content: end;
+    }
 
-.fgl-lost-map-label {
-    font-size: 1.2em;
-    font-weight: 600;
-    margin-top: 0.6em;
-    margin-bottom: 0.6em;
-}
+    .fgl-actions-row .fgl-button {
+        font-size: 0.75rem;
+    }
 
-.fgl-lost-map-value {
-    font-weight: 400;
+    .fgl-button {
+        width: auto;
+        margin-bottom: 0.625em;
+    }
+
+    .fgl-button.inline-action {
+        line-height: 1.25rem;
+        font-size: 0.75rem;
+        margin-left: 0.75rem;
+        margin-bottom: 0;
+    }
+
+    .fgl-button > span.inactive-text {
+        display: block;
+    }
+
+    .fgl-button > span.active-text {
+        display: none;
+    }
+
+    .fgl-button.active > span.inactive-text {
+        display: none;
+    }
+
+    .fgl-button.active > span.active-text {
+        display: block;
+    }
+
+    .fgl-lost-map-division {
+        display: none;
+        position: absolute;
+        --division-size: 2px;
+
+        &.horizontal {
+            left: 0;
+            top: var(--division-percent);
+            width: 100%;
+            height: var(--division-size);
+            transform: translateY(-50%);
+        }
+
+        &.vertical {
+            left: var(--division-percent);
+            top: 0;
+            width: var(--division-size);
+            height: 100%;
+            transform: translateX(-50%);
+        }
+    }
+
+    .fgl-lost-map-division.visible {
+        display: block;
+    }
+
+    .fgl-division-1 {
+        background-color: var(--fgl-division-1);
+    }
+    .fgl-division-2 {
+        background-color: var(--fgl-division-2);
+    }
+    .fgl-division-3 {
+        background-color: var(--fgl-division-3);
+    }
+    .fgl-division-4 {
+        background-color: var(--fgl-division-4);
+    }
+    .fgl-division-5 {
+        background-color: var(--fgl-division-5);
+    }
+    .fgl-division-6 {
+        background-color: var(--fgl-division-6);
+    }
+
+    .fgl-lost-map-result {
+        background-color: color-mix(in srgb, var(--color-warm-2) 40%, transparent);
+        width: var(--result-percent);
+        height: var(--result-percent);
+        position: absolute;
+        top: var(--result-top);
+        left: var(--result-left);
+    }
+
+    .fgl-lost-map-label {
+        font-size: 1.2em;
+        font-weight: 600;
+        margin-top: 0.6em;
+        margin-bottom: 0.6em;
+    }
+
+    .fgl-lost-map-value {
+        font-weight: 400;
+    }
 }

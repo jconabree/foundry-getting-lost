@@ -1,0 +1,100 @@
+import { MAX_DIVISIONS, MODULE_ID, ROOT_CLASS } from '../constants.js';
+import { guard } from '../guard.js';
+import { canRun, runLostMap } from '../logic/run-map.js';
+import {
+    type LostMapContext,
+    TEMPLATE_ROOT,
+    divisionLinesContext,
+    toggleDivisionLines,
+    withSystemClasses,
+} from './shared.js';
+
+const Base = foundry.applications.sheets.journal.JournalEntryPageHandlebarsSheet;
+type Base = InstanceType<typeof Base>;
+
+interface MapViewContext extends LostMapContext {
+    canRun?: boolean;
+    divisionChoices?: Record<string, string>;
+}
+
+/** Runs the map; the button stays disabled while the run is in progress. */
+function onRunMap(this: LostMapSheet, _event: Event, target: HTMLElement) {
+    return guard(async () => {
+        const button = target as HTMLButtonElement;
+
+        button.disabled = true;
+
+        try {
+            await runLostMap(this.page);
+        } finally {
+            button.disabled = false;
+        }
+    })();
+}
+
+function onToggleDivisions(this: LostMapSheet, _event: Event, target: HTMLElement) {
+    return guard(() => {
+        toggleDivisionLines(this.element, target);
+    })();
+}
+
+/** Page sheet for the Lost Map subtype: edits the map and runs it from the view. */
+export default class LostMapSheet extends Base<MapViewContext> {
+    static override DEFAULT_OPTIONS = {
+        classes: [ROOT_CLASS, 'lost-map'],
+        position: { width: 700 },
+        actions: {
+            runMap: onRunMap,
+            toggleDivisions: onToggleDivisions,
+        },
+    };
+
+    static override EDIT_PARTS = {
+        header: Base.EDIT_PARTS.header,
+        content: {
+            template: `${TEMPLATE_ROOT}/lost-map-edit.hbs`,
+            classes: ['standard-form'],
+        },
+        footer: Base.EDIT_PARTS.footer,
+    };
+
+    static override VIEW_PARTS = {
+        content: { template: `${TEMPLATE_ROOT}/lost-map-view.hbs`, root: true },
+    };
+
+    protected override _initializeApplicationOptions(
+        options: Parameters<Base['_initializeApplicationOptions']>[0],
+    ) {
+        return withSystemClasses(super._initializeApplicationOptions(options));
+    }
+
+    protected override async _prepareContentContext(
+        context: MapViewContext,
+        options: Parameters<Base['_prepareContentContext']>[1],
+    ): Promise<void> {
+        await super._prepareContentContext(context, options);
+
+        const page = this.page;
+        const system = page.system as unknown as { divisions: number; mapImage: string };
+
+        context.system = system;
+        context.text = { content: page.text.content ?? '' };
+
+        if (this.isView) {
+            context.canRun = game.user ? canRun(page, game.user) : false;
+            context.lines = divisionLinesContext(system.divisions);
+            context.text.enriched =
+                await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+                    context.text.content,
+                    { relativeTo: page, secrets: page.isOwner },
+                );
+        } else {
+            context.divisionChoices = Object.fromEntries(
+                Array.from({ length: MAX_DIVISIONS }, (_, index) => [
+                    String(index + 1),
+                    `${MODULE_ID}.sheet.divisionOption${index + 1}`,
+                ]),
+            );
+        }
+    }
+}
