@@ -4,32 +4,16 @@ declare global {
     }
 }
 
+const SETTINGS_ID = 'foundry-getting-lost';
+
 class Settings {
-    #SETTINGS_ID = 'foundry-getting-lost' as const;
-
-    /**
-     *
-     * @param {string} configName
-     * @param {SettingsConfig} setting
-     * @public
-     */
-    registerSetting(configName: ClientSettings.Key, setting: unknown) {
-        game.settings!.register(
-            this.#SETTINGS_ID,
-            configName,
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- legacy: see CLAUDE.md "Known legacy patterns"
-            // @ts-ignore
-            setting,
-        );
-    }
-
     /**
      * @public
      */
     init() {
-        this.registerSetting('results-show-divisions', {
-            name: 'Show divisions in results',
-            hint: 'In result pages, divisions will be active by default',
+        game.settings!.register(SETTINGS_ID, 'results-show-divisions', {
+            name: 'foundry-getting-lost.settings.results-show-divisions.name',
+            hint: 'foundry-getting-lost.settings.results-show-divisions.hint',
             scope: 'world',
             config: true,
             type: Boolean,
@@ -37,12 +21,12 @@ class Settings {
         });
     }
 
-    getValue(key: ClientSettings.Key) {
-        return game.settings!.get(this.#SETTINGS_ID, key);
+    getValue(key: 'results-show-divisions') {
+        return game.settings!.get(SETTINGS_ID, key);
     }
 
-    setValue(key: ClientSettings.Key, value: unknown) {
-        return game.settings!.set(this.#SETTINGS_ID, key, value);
+    setValue(key: 'results-show-divisions', value: boolean) {
+        return game.settings!.set(SETTINGS_ID, key, value);
     }
 }
 
