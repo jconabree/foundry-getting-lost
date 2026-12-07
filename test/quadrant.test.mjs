@@ -32,3 +32,9 @@ test('boundary 15|16 switches SE to SW', () => {
     assert.equal(quadrantFor(15), 'SE');
     assert.equal(quadrantFor(16), 'SW');
 });
+
+// Pins legacy behaviour for out-of-range input (not validated); change deliberately.
+test('out-of-range input keeps legacy behaviour (0 is NW, 21 is SW)', () => {
+    assert.equal(quadrantFor(0), 'NW');
+    assert.equal(quadrantFor(21), 'SW');
+});
