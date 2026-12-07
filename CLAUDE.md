@@ -24,7 +24,8 @@ TypeScript, compiled with `tsc` to `dist/`. Target: Foundry v13 minimum, v14 ver
 ## Layout
 
 - `src/scripts/module.ts`: entry point. `init` hook calls `settings.init()` and `lostMaps.init()`.
-- `src/scripts/lostMaps.ts`: registers the data models and sheets; sidebar hook stub.
+- `src/scripts/lostMaps.ts`: registers the data models and sheets.
+- `src/scripts/types.d.ts`: fvtt-types declarations for the two `JournalEntryPage` subtype models and the setting key.
 - `src/scripts/settings.ts`: setting registration and typed get/set wrapper.
 - `src/scripts/models/`: `TypeDataModel`s for the map and the result (the result extends the map and adds `rollResult`).
 - `src/scripts/sheets/`: one page sheet per subtype (both extend `JournalTextPageSheet`).
@@ -39,9 +40,8 @@ TypeScript, compiled with `tsc` to `dist/`. Target: Foundry v13 minimum, v14 ver
 ## Foundry integration
 
 - Subtypes declared in `module.json` `documentTypes.JournalEntryPage` (`lostMap`, `lostMapResult`); both have `htmlFields: ["text"]` and `filePathFields.mapImage`.
-- `init` hook: `CONFIG.JournalEntryPage.dataModels` gets both models; `DocumentSheetConfig.registerSheet(JournalEntryPage, ...)` registers sheet ids `fgl-lost-map` and `fgl-lost-map-result`.
+- `init` hook: `CONFIG.JournalEntryPage.dataModels` gets both models; `foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.JournalEntryPage, 'foundry-getting-lost', ...)` registers sheet ids `foundry-getting-lost.JournalLostMapPageSheet` and `foundry-getting-lost.JournalLostMapResultPageSheet`.
 - Setting `foundry-getting-lost.results-show-divisions` (world, boolean, default true): initial visibility of division lines on result pages.
-- Hook `renderSidebarTab` is registered but only logs; the button code behind it is dead (see legacy list).
 - Sheet actions (`data-action`): `run-map` (roll, create result page, `Journal.show`), `toggle-divisions` (class toggle only, not persisted).
 - Result math: each roll picks a quadrant (`>= 10` south, `5 < r < 16` east); position halves per roll. Lines/coordinates are computed in the sheets and passed to templates as CSS custom properties.
 - i18n keys: `foundry-getting-lost.*` in `src/languages/en.json`. CSS classes are prefixed `fgl-`.
@@ -54,17 +54,13 @@ Per the strict upgrade rule, touching a file means bringing it to standard first
 - `src/scripts/sheets/LostMap.ts`, `src/scripts/sheets/LostMapResult.ts`: ApplicationV1 `JournalTextPageSheet` with `defaultOptions`, `getData`, `activateListeners`, jQuery (`$(...)`, `.find().on()`) -> `foundry.applications.sheets.journal.JournalEntryPageHandlebarsSheet` (AppV2, `HandlebarsApplicationMixin`, `_prepareContext`, `static DEFAULT_OPTIONS.actions`, DOM APIs). Ask. Verify the exact class names against foundryvtt.com/api/v14/ first.
 - Same sheets: global `TextEditor.enrichHTML` -> `foundry.applications.ux.TextEditor.implementation.enrichHTML`; drop the `async: true` option.
 - Same sheets: `_addDivisionLines` and the `lineColors` palette are duplicated -> one shared module. Hard-coded hex colors also conflict with the CSS rule on theme variables.
-- Same sheets, `src/scripts/settings.ts`: `// @ts-ignore` comments (`ban-ts-comment`) and the unsafe-`any` findings they cause (`no-unsafe-argument`, `no-unsafe-member-access`, `no-unsafe-assignment`, e.g. around `TextEditor.enrichHTML` and `$(event.target)`) -> proper types, or `@ts-expect-error` with a description each.
+- Same sheets: `// @ts-ignore` comments (`ban-ts-comment`) and the unsafe-`any` findings they cause (`no-unsafe-argument`, `no-unsafe-member-access`, `no-unsafe-assignment`, e.g. around `TextEditor.enrichHTML` and `$(event.target)`) -> proper types, or `@ts-expect-error` with a description each.
 - `src/scripts/sheets/LostMap.ts`: `no-misused-promises` on the V1 `activateListeners` jQuery click handler (async `_onAction`) -> disappears with the AppV2 `actions` migration.
-- `src/scripts/lostMaps.ts`: `renderSidebarTab` hook using `app.tabName` (V1 sidebar; the commented-out `_addRolltableButton(app, html)` call inside it is dead, delete it under the strict rule) -> v13+ render hook for the Journal directory (`renderJournalDirectory`) taking an `HTMLElement`. Verify the hook name in the v14 docs.
-- `src/scripts/lostMaps.ts`: dead `_addRolltableButton` uses `innerHTML`, `html.find`, and a `console.log('button clicked')` (the `no-restricted-syntax` and `no-console` suppressions), with a `TODO` lacking an issue ref -> delete it, or rebuild with `createElement`/`textContent` and `TODO(#n)`.
-- `src/scripts/lostMaps.ts`: `DocumentSheetConfig.registerSheet(JournalEntryPage, ...)` and bare `JournalEntryPage` global -> `foundry.applications.apps.DocumentSheetConfig.registerSheet(...)`. Verify in the v14 docs.
 - `src/scripts/module.ts`: `CONFIG.debug.hooks = true` at import time (debug logging left on) -> remove. Registering the `init` hook is the only allowed import-time effect.
 - `src/scripts/logger.ts`: hard-coded prefix -> derive it from the module id. (Its `console.*` calls are the sanctioned sink, covered by a file-level `eslint-disable no-console` with a reason, not a legacy item.)
-- `src/scripts/settings.ts`: `name`/`hint` hard-coded English -> `game.i18n` keys added to `src/languages/en.json`; `// @ts-ignore` on `register` -> typed config.
 - `src/templates/journal/*.hbs`: `{{{content}}}` / `{{{editor.content}}}` lack the adjacent "why safe" comment; `{{> journalEntryPageHeader }}` and `{{ editor }}`/`cssClass` are V1 page-sheet idioms -> comment them now; replace with AppV2 partials during the sheet migration.
 - `src/styles/module.css`: bare `.fgl-*` selectors are prefixed but not under one root class -> scope under a module root class when the sheets are migrated.
-- `package.json`: copy-paste fields (`keywords: ["Foundry VTT", "WLED"]`, `description`, `main: dist/module.js` which does not exist) -> correct them. `@league-of-foundry-developers/fvtt-types` is pinned to a commit hash (the one previously locked); bumping it is migration-sized, ask first.
+- `package.json`: copy-paste fields (`keywords: ["Foundry VTT", "WLED"]`, `description`, `main: dist/module.js` which does not exist) -> correct them. `@league-of-foundry-developers/fvtt-types` is pinned to an exact npm beta (14.370.0-beta.20261107215328) and `typescript` to `~6.0.3`; bumping either is migration-sized, ask first.
 
 ## Verification checklist
 
