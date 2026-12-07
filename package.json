@@ -18,7 +18,7 @@
   "homepage": "https://github.com/jconabree/foundry-getting-lost#readme",
   "main": "dist/module.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsc && node --test \"test/*.test.mjs\"",
     "build:all": "npm run clean && npm run build:scripts && npm run build:static",
     "build:scripts": "tsc",
     "build:static": "node copyStatic.mjs",
@@ -33,7 +33,7 @@
     "format:check": "prettier --check .",
     "check:json": "node -e \"for (const f of process.argv.slice(1)) JSON.parse(require('fs').readFileSync(f, 'utf8'))\" module.json src/languages/en.json",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run format:check && npm run check:json && npm run typecheck"
+    "check": "npm run lint && npm run format:check && npm run check:json && npm run typecheck && npm run test"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
