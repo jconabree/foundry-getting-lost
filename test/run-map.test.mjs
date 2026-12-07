@@ -108,7 +108,7 @@ test('not ready (no image, or divisions out of 1-6) -> warning, nothing created'
         assert.equal(page.parent.created.length, 0);
         assert.equal(env.notes.length, 1);
         assert.equal(env.notes[0][0], 'warn');
-        assert.match(env.notes[0][1], /notReady/);
+        assert.match(env.notes[0][1], /notReady\|\{"max":"6"\}/);
     }
 });
 
@@ -197,4 +197,26 @@ test('sort = max existing sort + density; with no pages or missing sorts it is a
     assert.equal(await sortOf([{}, { sort: undefined }]), 100000);
     assert.equal(await sortOf([{ sort: NaN }, { sort: 5 }]), 100005);
     assert.ok(Number.isFinite(await sortOf([{}])));
+});
+
+test('evaluate rejects -> resolves null with an error notification and no side effects', async () => {
+    const page = makePage();
+    globalThis.Roll.prototype.evaluate = () => Promise.reject(new Error('boom'));
+    assert.equal(await runLostMap(page), null);
+    assert.equal(env.notes.length, 1);
+    assert.equal(env.notes[0][0], 'error');
+    assert.match(env.notes[0][1], /createFailed/);
+    assert.equal(page.parent.created.length, 0);
+    assert.equal(env.messages.length, 0);
+    assert.equal(env.shown.length, 0);
+});
+
+test('after an evaluate rejection a second run on the same page proceeds', async () => {
+    const page = makePage();
+    const original = globalThis.Roll.prototype.evaluate;
+    globalThis.Roll.prototype.evaluate = () => Promise.reject(new Error('boom'));
+    assert.equal(await runLostMap(page), null);
+    globalThis.Roll.prototype.evaluate = original;
+    assert.notEqual(await runLostMap(page), null);
+    assert.equal(page.parent.created.length, 1);
 });
