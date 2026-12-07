@@ -1,6 +1,8 @@
 /* eslint-disable no-console -- module logger: the sanctioned console sink (.claude/rules/code-quality.md) */
+import { MODULE_ID } from './constants.js';
+
 class Logger {
-    #prefix = 'Getting Lost Helper';
+    #prefix = MODULE_ID;
 
     prefix(message: string) {
         return `${this.#prefix} - ${message}`;
