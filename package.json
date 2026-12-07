@@ -2,14 +2,15 @@
   "name": "foundry-getting-lost",
   "version": "#{VERSION}#",
   "type": "module",
-  "description": "Foundry VTT Module",
+  "description": "Foundry VTT module with Lost Map journal pages that narrow down where a lost party ends up, quadrant by quadrant.",
   "repository": {
     "type": "git",
     "url": "git@github.com:jconabree/foundry-getting-lost.git"
   },
   "keywords": [
     "Foundry VTT",
-    "WLED"
+    "journal",
+    "getting lost"
   ],
   "author": "Justin Conabree",
   "license": "SEE LICENSE",
@@ -17,7 +18,6 @@
     "url": "https://github.com/jconabree/foundry-getting-lost/issues"
   },
   "homepage": "https://github.com/jconabree/foundry-getting-lost#readme",
-  "main": "dist/module.js",
   "scripts": {
     "test": "tsc && node --test \"test/*.test.mjs\"",
     "build:all": "npm run clean && npm run build:scripts && npm run build:static",
