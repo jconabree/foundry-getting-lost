@@ -1,21 +1,23 @@
 {{!-- Edit part. Inputs named system.* / text.* are saved by the sheet's form submission. --}}
-<div class="form-group">
-    <label>{{localize "foundry-getting-lost.sheet.mapImage"}}</label>
-    <div class="form-fields">
-        <file-picker name="system.mapImage" type="image" value="{{system.mapImage}}"></file-picker>
+<div>
+    <div class="form-group">
+        <label>{{localize "foundry-getting-lost.sheet.mapImage"}}</label>
+        <div class="form-fields">
+            <file-picker name="system.mapImage" type="image" value="{{system.mapImage}}"></file-picker>
+        </div>
     </div>
-</div>
-<div class="form-group">
-    <label>{{localize "foundry-getting-lost.sheet.divisions"}}</label>
-    <div class="form-fields">
-        <select name="system.divisions">
-            {{selectOptions divisionChoices selected=system.divisions localize=true}}
-        </select>
+    <div class="form-group">
+        <label>{{localize "foundry-getting-lost.sheet.divisions"}}</label>
+        <div class="form-fields">
+            <select name="system.divisions">
+                {{selectOptions divisionChoices selected=system.divisions localize=true}}
+            </select>
+        </div>
+        <p class="hint">{{localize "foundry-getting-lost.sheet.divisionsHint"}}</p>
     </div>
-    <p class="hint">{{localize "foundry-getting-lost.sheet.divisionsHint"}}</p>
+    <div class="form-group">
+        <label>{{localize "foundry-getting-lost.sheet.flavorText"}}</label>
+    </div>
+    <prose-mirror name="text.content" class="journal-page-content" value="{{text.content}}"
+                  data-document-uuid="{{uuid}}" collaborate relative></prose-mirror>
 </div>
-<div class="form-group">
-    <label>{{localize "foundry-getting-lost.sheet.flavorText"}}</label>
-</div>
-<prose-mirror name="text.content" class="journal-page-content" value="{{text.content}}"
-              data-document-uuid="{{uuid}}" collaborate relative></prose-mirror>

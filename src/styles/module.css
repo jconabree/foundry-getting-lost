@@ -5,6 +5,8 @@
     --fgl-division-4: #f7dc6f;
     --fgl-division-5: #af7ac5;
     --fgl-division-6: #48c9b0;
+    --fgl-marker-color: #ff00ff;
+    --fgl-marker-outline: #000;
 
     .fgl-lost-map-wrapper {
         position: relative;
@@ -108,12 +110,19 @@
     }
 
     .fgl-lost-map-result {
-        background-color: color-mix(in srgb, var(--color-warm-2) 40%, transparent);
+        box-sizing: border-box;
+        position: absolute;
+        /* Centre on the selected cell so the minimum size grows around it. */
+        top: calc(var(--result-top) + var(--result-percent) / 2);
+        left: calc(var(--result-left) + var(--result-percent) / 2);
         width: var(--result-percent);
         height: var(--result-percent);
-        position: absolute;
-        top: var(--result-top);
-        left: var(--result-left);
+        min-width: 12px;
+        min-height: 12px;
+        transform: translate(-50%, -50%);
+        background-color: color-mix(in srgb, var(--fgl-marker-color) 55%, transparent);
+        border: 2px solid var(--fgl-marker-color);
+        outline: 1px solid var(--fgl-marker-outline);
     }
 
     .fgl-lost-map-label {
