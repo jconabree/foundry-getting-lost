@@ -1,0 +1,95 @@
+import { MODULE_ID, ROOT_CLASS, SETTING_SHOW_DIVISIONS } from '../constants.js';
+import { guard } from '../guard.js';
+import { locateRolls } from '../logic/quadrant.js';
+import settings from '../settings.js';
+import {
+    type LostMapContext,
+    TEMPLATE_ROOT,
+    divisionLinesContext,
+    toggleDivisionLines,
+    withSystemClasses,
+} from './shared.js';
+
+const Base = foundry.applications.sheets.journal.JournalEntryPageHandlebarsSheet;
+type Base = InstanceType<typeof Base>;
+
+interface ResultContext extends LostMapContext {
+    linesVisible?: boolean;
+    rolls?: { value: number; quadrant: string; label: string }[];
+    coordinates?: { top: number; left: number };
+    percent?: number;
+}
+
+const VIEW_TEMPLATE = `${TEMPLATE_ROOT}/lost-map-result-view.hbs`;
+
+function onToggleDivisions(this: LostMapResultSheet, _event: Event, target: HTMLElement) {
+    return guard(() => {
+        toggleDivisionLines(this.element, target);
+    })();
+}
+
+/** Read-only page sheet for the Lost Map Result subtype. */
+export default class LostMapResultSheet extends Base<ResultContext> {
+    static override DEFAULT_OPTIONS = {
+        classes: [ROOT_CLASS, 'lost-map-result'],
+        position: { width: 700 },
+        actions: {
+            toggleDivisions: onToggleDivisions,
+        },
+    };
+
+    // Result pages are never edited in place; edit mode only adds the core title controls.
+    static override EDIT_PARTS = {
+        header: Base.EDIT_PARTS.header,
+        content: { template: VIEW_TEMPLATE },
+        footer: Base.EDIT_PARTS.footer,
+    };
+
+    static override VIEW_PARTS = {
+        content: { template: VIEW_TEMPLATE, root: true },
+    };
+
+    protected override _initializeApplicationOptions(
+        options: Parameters<Base['_initializeApplicationOptions']>[0],
+    ) {
+        return withSystemClasses(super._initializeApplicationOptions(options));
+    }
+
+    protected override async _prepareContentContext(
+        context: ResultContext,
+        options: Parameters<Base['_prepareContentContext']>[1],
+    ): Promise<void> {
+        await super._prepareContentContext(context, options);
+
+        const page = this.page;
+        const system = page.system as unknown as {
+            divisions: number;
+            mapImage: string;
+            rollResult: number[];
+        };
+        const location = locateRolls(system.rollResult);
+        const content = page.text.content ?? '';
+
+        context.system = system;
+        context.text = {
+            content,
+            enriched: await foundry.applications.ux.TextEditor.implementation.enrichHTML(content, {
+                relativeTo: page,
+                secrets: page.isOwner,
+            }),
+        };
+        context.lines = divisionLinesContext(system.divisions);
+        context.linesVisible = Boolean(settings.getValue(SETTING_SHOW_DIVISIONS));
+        context.rolls = system.rollResult.map((value, index) => {
+            const quadrant = location.quadrants[index] ?? 'NW';
+
+            return {
+                value,
+                quadrant,
+                label: game.i18n?.localize(`${MODULE_ID}.quadrant.${quadrant}`) ?? quadrant,
+            };
+        });
+        context.coordinates = { top: location.top, left: location.left };
+        context.percent = location.size;
+    }
+}
