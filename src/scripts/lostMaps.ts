@@ -1,64 +1,44 @@
-import logger from './logger.js';
 import { LostMap } from './models/LostMap.js';
 import { LostMapResult } from './models/LostMapResult.js';
 import LostMapSheet from './sheets/LostMap.js';
 import LostMapResultSheet from './sheets/LostMapResult.js';
 
+const MODULE_ID = 'foundry-getting-lost';
+
 class LostMapsHelper {
     init() {
         this.initModel();
-        this.initSidebar();
     }
 
     initModel() {
         Object.assign(CONFIG.JournalEntryPage.dataModels, {
-            'foundry-getting-lost.lostMap': LostMap,
-            'foundry-getting-lost.lostMapResult': LostMapResult,
+            [`${MODULE_ID}.lostMap`]: LostMap,
+            [`${MODULE_ID}.lostMapResult`]: LostMapResult,
         });
 
-        DocumentSheetConfig.registerSheet(JournalEntryPage, 'fgl-lost-map', LostMapSheet, {
-            label: 'Lost Map',
-            types: ['foundry-getting-lost.lostMap'],
-            canConfigure: false,
-            makeDefault: true,
-        });
+        foundry.applications.apps.DocumentSheetConfig.registerSheet(
+            foundry.documents.JournalEntryPage,
+            MODULE_ID,
+            LostMapSheet,
+            {
+                label: `${MODULE_ID}.sheet.lostMap`,
+                types: [`${MODULE_ID}.lostMap`],
+                canConfigure: false,
+                makeDefault: true,
+            },
+        );
 
-        DocumentSheetConfig.registerSheet(
-            JournalEntryPage,
-            'fgl-lost-map-result',
+        foundry.applications.apps.DocumentSheetConfig.registerSheet(
+            foundry.documents.JournalEntryPage,
+            MODULE_ID,
             LostMapResultSheet,
             {
-                label: 'Lost Map Result',
-                types: ['foundry-getting-lost.lostMapResult'],
+                label: `${MODULE_ID}.sheet.lostMapResult`,
+                types: [`${MODULE_ID}.lostMapResult`],
                 makeDefault: true,
                 canConfigure: false,
             },
         );
-    }
-
-    initSidebar() {
-        Hooks.on('renderSidebarTab', (app: SidebarTab) => {
-            logger.log('rendering sidebar tab', app.tabName);
-            // TODO check if current user is GM
-
-            if (app.tabName === 'journals') {
-                // this._addRolltableButton(app, html);
-            }
-        });
-    }
-
-    _addRolltableButton(app: SidebarTab, html: JQuery) {
-        const button = document.createElement('button');
-        // eslint-disable-next-line no-restricted-syntax -- legacy: see CLAUDE.md "Known legacy patterns"
-        button.innerHTML = 'Create New Lost Map';
-        button.className = 'create-lost-map';
-        button.addEventListener('click', () => {
-            // eslint-disable-next-line no-console -- legacy: see CLAUDE.md "Known legacy patterns"
-            console.log('button clicked');
-        });
-
-        const headerActions = html.find('.directory-header .header-actions');
-        headerActions.append(button);
     }
 }
 

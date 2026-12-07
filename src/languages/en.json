@@ -4,6 +4,8 @@
   "foundry-getting-lost.lostMap": "Lost Map",
   "foundry-getting-lost.lostMapResult": "Lost Map Result",
   "foundry-getting-lost.run": "Run Lost Map",
+  "foundry-getting-lost.sheet.lostMap": "Lost Map",
+  "foundry-getting-lost.sheet.lostMapResult": "Lost Map Result",
   "foundry-getting-lost.sheet.title": "Lost Map Configuration",
   "foundry-getting-lost.sheet.flavorText": "Flavor Text",
   "foundry-getting-lost.sheet.mapImage": "Map Image",
