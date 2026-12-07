@@ -42,6 +42,7 @@ function onToggleDivisions(this: LostMapSheet, _event: Event, target: HTMLElemen
 export default class LostMapSheet extends Base<MapViewContext> {
     static override DEFAULT_OPTIONS = {
         classes: [ROOT_CLASS, 'lost-map'],
+        viewClasses: [ROOT_CLASS],
         position: { width: 700 },
         actions: {
             runMap: onRunMap,
@@ -66,6 +67,27 @@ export default class LostMapSheet extends Base<MapViewContext> {
         options: Parameters<Base['_initializeApplicationOptions']>[0],
     ) {
         return withSystemClasses(super._initializeApplicationOptions(options));
+    }
+
+    /** Skips re-renders that would discard unsaved flavour text (as the core prose-mirror sheet does). */
+    protected override _canRender(options: Parameters<Base['_canRender']>[0]) {
+        if (
+            (options as { resync?: boolean }).resync ||
+            !this.rendered ||
+            !this.options.window.frame
+        )
+            return true;
+        if (options.window && 'detached' in options.window) return true;
+
+        return !this._isEditorDirty();
+    }
+
+    protected _isEditorDirty(): boolean {
+        return Boolean(
+            this.form
+                ?.querySelector<HTMLElement & { isDirty(): boolean }>('prose-mirror')
+                ?.isDirty(),
+        );
     }
 
     protected override async _prepareContentContext(

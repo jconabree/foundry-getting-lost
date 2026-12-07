@@ -20,6 +20,7 @@ interface ResultContext extends LostMapContext {
     percent?: number;
 }
 
+const EDIT_TEMPLATE = `${TEMPLATE_ROOT}/lost-map-result-edit.hbs`;
 const VIEW_TEMPLATE = `${TEMPLATE_ROOT}/lost-map-result-view.hbs`;
 
 function onToggleDivisions(this: LostMapResultSheet, _event: Event, target: HTMLElement) {
@@ -32,16 +33,17 @@ function onToggleDivisions(this: LostMapResultSheet, _event: Event, target: HTML
 export default class LostMapResultSheet extends Base<ResultContext> {
     static override DEFAULT_OPTIONS = {
         classes: [ROOT_CLASS, 'lost-map-result'],
+        viewClasses: [ROOT_CLASS],
         position: { width: 700 },
         actions: {
             toggleDivisions: onToggleDivisions,
         },
     };
 
-    // Result pages are never edited in place; edit mode only adds the core title controls.
+    // Result pages are not user-editable; edit mode shows the core title controls and a summary.
     static override EDIT_PARTS = {
         header: Base.EDIT_PARTS.header,
-        content: { template: VIEW_TEMPLATE },
+        content: { template: EDIT_TEMPLATE },
         footer: Base.EDIT_PARTS.footer,
     };
 
@@ -62,6 +64,12 @@ export default class LostMapResultSheet extends Base<ResultContext> {
         await super._prepareContentContext(context, options);
 
         const page = this.page;
+
+        if (!this.isView) {
+            context.system = page.system as unknown as ResultContext['system'];
+
+            return;
+        }
         const system = page.system as unknown as {
             divisions: number;
             mapImage: string;

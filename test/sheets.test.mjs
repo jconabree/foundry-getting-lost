@@ -27,7 +27,19 @@ class FakeBase {
         return this.document;
     }
     _initializeApplicationOptions(options) {
-        return { ...options, classes: [...(options.classes ?? [])] };
+        return {
+            ...options,
+            classes: [...(options.classes ?? [])],
+            viewClasses: [...(options.viewClasses ?? [])],
+            window: { frame: true, ...options.window },
+        };
+    }
+    get rendered() {
+        return true;
+    }
+    form = { querySelector: () => this.editor };
+    _canRender() {
+        return true;
     }
     async _prepareContentContext() {}
 }
@@ -101,6 +113,45 @@ test('map sheet: root class, actions and parts', () => {
     assert.ok(LostMapResultSheet.DEFAULT_OPTIONS.classes.includes(ROOT_CLASS));
     assert.equal(typeof LostMapResultSheet.DEFAULT_OPTIONS.actions.toggleDivisions, 'function');
     assert.ok(LostMapResultSheet.VIEW_PARTS.content.template.endsWith('/lost-map-result-view.hbs'));
+});
+
+test('viewClasses carry the root class and dnd5e2-journal only on dnd5e (core reads options.viewClasses)', () => {
+    for (const Sheet of [LostMapSheet, LostMapResultSheet]) {
+        assert.ok(Sheet.DEFAULT_OPTIONS.viewClasses.includes(ROOT_CLASS));
+        const options = new Sheet(makePage(), {
+            viewClasses: [ROOT_CLASS],
+            window: { frame: false },
+        }).options;
+        assert.ok(options.viewClasses.includes(ROOT_CLASS));
+        assert.ok(options.viewClasses.includes('dnd5e2-journal'));
+        globalThis.game.system.id = 'pf2e';
+        const other = new Sheet(makePage(), { viewClasses: [ROOT_CLASS] }).options;
+        assert.ok(other.viewClasses.includes(ROOT_CLASS));
+        assert.ok(!other.viewClasses.includes('dnd5e2-journal'));
+        globalThis.game.system.id = 'dnd5e';
+    }
+});
+
+test('a dirty prose-mirror blocks re-render; clean or frameless does not', () => {
+    const sheet = new LostMapSheet(makePage(), { mode: 'edit' });
+    sheet.editor = { isDirty: () => true };
+    assert.equal(sheet._canRender({}), false);
+    assert.equal(sheet._canRender({ resync: true }), true);
+    assert.equal(sheet._canRender({ window: { detached: true } }), true);
+    sheet.editor = { isDirty: () => false };
+    assert.equal(sheet._canRender({}), true);
+    const framed = new LostMapSheet(makePage(), { mode: 'view', window: { frame: false } });
+    framed.editor = { isDirty: () => true };
+    assert.equal(framed._canRender({}), true);
+});
+
+test('result edit mode uses an edit template and skips view-only context', async () => {
+    assert.ok(LostMapResultSheet.EDIT_PARTS.content.template.endsWith('/lost-map-result-edit.hbs'));
+    assert.equal(LostMapResultSheet.EDIT_PARTS.content.root, undefined);
+    const context = {};
+    await new LostMapResultSheet(makePage(), { mode: 'edit' })._prepareContentContext(context, {});
+    assert.equal(context.rolls, undefined);
+    assert.equal(enrichCalls.length, 0);
 });
 
 test('map view context: canRun follows permission, lines and enriched text', async () => {

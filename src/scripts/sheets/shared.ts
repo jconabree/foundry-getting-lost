@@ -18,10 +18,17 @@ export function divisionLinesContext(divisions: number): DivisionLineContext[] {
     }));
 }
 
-/** Adds `dnd5e2-journal` to the sheet classes only when running on dnd5e. */
-export function withSystemClasses<T extends { classes: string[] }>(options: T): T {
+/**
+ * Adds `dnd5e2-journal` to the sheet and view classes only when running on dnd5e.
+ * Core embeds page sheets frameless and reads `options.viewClasses` for the wrapper
+ * (journal-entry-sheet.mjs:532), so the classes must be present in both lists.
+ */
+export function withSystemClasses<T extends { classes: string[]; viewClasses: string[] }>(
+    options: T,
+): T {
     if (game.system?.id === 'dnd5e') {
         options.classes = [...options.classes, 'dnd5e2-journal'];
+        options.viewClasses = [...options.viewClasses, 'dnd5e2-journal'];
     }
 
     return options;
@@ -36,8 +43,6 @@ export function toggleDivisionLines(root: HTMLElement, button: HTMLElement): voi
     }
 }
 
-type JournalSheet = typeof foundry.applications.sheets.journal.JournalEntryPageHandlebarsSheet;
-
 /** Core page-sheet render context. */
 export type PageContext =
     foundry.applications.sheets.journal.JournalEntryPageHandlebarsSheet.RenderContext;
@@ -48,5 +53,3 @@ export interface LostMapContext extends PageContext {
     text?: { content: string; enriched?: string };
     lines?: DivisionLineContext[];
 }
-
-export type { JournalSheet };
