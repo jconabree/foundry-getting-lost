@@ -1,6 +1,7 @@
 import { GetDataReturnType, MaybePromise } from '@league-of-foundry-developers/fvtt-types/utils';
 import logger from '../logger.js';
 import ModuleTemplate from '../template.js';
+import { MAX_DIVISIONS } from '../constants.js';
 import { LostMap } from '../models/LostMap.js';
 
 type LostMapDivisionLine = {
@@ -68,7 +69,7 @@ export default class JournalLostMapPageSheet extends JournalTextPageSheet {
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- legacy: see CLAUDE.md "Known legacy patterns"
         // @ts-ignore
         context.AVAILABLE_DIVISIONS = Object.fromEntries(
-            Array.from({ length: LostMap.MAX_DIVISIONS }).map((_, index) => [
+            Array.from({ length: MAX_DIVISIONS }).map((_, index) => [
                 (index + 1).toString(),
                 `foundry-getting-lost.sheet.divisionOption${index + 1}`,
             ]),
