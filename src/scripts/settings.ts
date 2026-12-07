@@ -1,13 +1,13 @@
-const SETTINGS_ID = 'foundry-getting-lost';
+import { MODULE_ID, SETTING_SHOW_DIVISIONS } from './constants.js';
 
 class Settings {
     /**
      * @public
      */
     init() {
-        game.settings!.register(SETTINGS_ID, 'results-show-divisions', {
-            name: 'foundry-getting-lost.settings.results-show-divisions.name',
-            hint: 'foundry-getting-lost.settings.results-show-divisions.hint',
+        game.settings!.register(MODULE_ID, SETTING_SHOW_DIVISIONS, {
+            name: `${MODULE_ID}.settings.${SETTING_SHOW_DIVISIONS}.name`,
+            hint: `${MODULE_ID}.settings.${SETTING_SHOW_DIVISIONS}.hint`,
             scope: 'world',
             config: true,
             type: Boolean,
@@ -15,12 +15,12 @@ class Settings {
         });
     }
 
-    getValue(key: 'results-show-divisions') {
-        return game.settings!.get(SETTINGS_ID, key);
+    getValue(key: typeof SETTING_SHOW_DIVISIONS) {
+        return game.settings!.get(MODULE_ID, key);
     }
 
-    setValue(key: 'results-show-divisions', value: boolean) {
-        return game.settings!.set(SETTINGS_ID, key, value);
+    setValue(key: typeof SETTING_SHOW_DIVISIONS, value: boolean) {
+        return game.settings!.set(MODULE_ID, key, value);
     }
 }
 

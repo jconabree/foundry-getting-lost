@@ -106,7 +106,7 @@ async function run(
     try {
         await roll.toMessage({
             speaker: ChatMessage.getSpeaker(),
-            flavor: t('result.chatFlavor', { name: page.name ?? '' }),
+            flavor: t('result.chatFlavor', { name: foundry.utils.escapeHTML(page.name ?? '') }),
         });
     } catch (error) {
         logger.warn('Could not post the roll to chat', error);

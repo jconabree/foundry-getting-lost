@@ -266,3 +266,11 @@ test('toggleDivisions flips the active/visible classes within the sheet only', a
     assert.ok(!target.classList.has('active'));
     assert.ok(lines.every((l) => !l.classList.has('visible')));
 });
+
+test('_onAutosave re-renders the parent journal', () => {
+    const page = makePage();
+    const calls = [];
+    page.parent.render = (force) => calls.push(force);
+    new LostMapSheet(page, { mode: 'edit' })._onAutosave('<p>x</p>');
+    assert.deepEqual(calls, [false]);
+});
