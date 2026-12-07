@@ -43,13 +43,11 @@
   "documentTypes": {
     "JournalEntryPage": {
       "lostMap": {
-        "htmlFields": ["text"],
         "filePathFields": {
           "mapImage": ["IMAGE"]
         }
       },
       "lostMapResult": {
-        "htmlFields": ["text"],
         "filePathFields": {
           "mapImage": ["IMAGE"]
         }

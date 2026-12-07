@@ -1,3 +1,5 @@
+import { MAX_DIVISIONS } from '../constants.js';
+
 declare global {
     interface DocumentClassConfig {
         LostMap: typeof LostMap;
@@ -6,9 +8,6 @@ declare global {
 
 export class LostMap<Schema extends LostMapSchema = LostMapSchema> extends foundry.abstract
     .TypeDataModel<Schema, foundry.documents.BaseJournalEntry> {
-    static MAX_DIVISIONS = 5;
-    static MIN_DIVISIONS = 1;
-
     static override defineSchema(): LostMapSchema {
         return {
             name: new foundry.data.fields.StringField({ required: true }),
@@ -17,9 +16,11 @@ export class LostMap<Schema extends LostMapSchema = LostMapSchema> extends found
                 categories: ['IMAGE'],
             }),
             divisions: new foundry.data.fields.NumberField({
-                required: true,
-                default: 3,
-                validate: (n: number) => n >= LostMap.MIN_DIVISIONS && n <= LostMap.MAX_DIVISIONS,
+                initial: 3,
+                min: 1,
+                max: MAX_DIVISIONS,
+                integer: true,
+                nullable: false,
             }),
             rollTableAdjustments: new foundry.data.fields.JSONField({
                 required: true,
@@ -27,13 +28,6 @@ export class LostMap<Schema extends LostMapSchema = LostMapSchema> extends found
                     type: 'even',
                 }),
             }),
-        };
-    }
-
-    // Additional logic can be added here
-    get defaultRollAdjustments(): LostMapRollTableAdjustment {
-        return {
-            type: 'even',
         };
     }
 }
@@ -56,6 +50,12 @@ export interface LostMapRollTableAdjustment {
 export interface LostMapSchema extends foundry.data.fields.DataSchema {
     name: foundry.data.fields.StringField<{ required: boolean }>;
     mapImage: foundry.data.fields.FilePathField<{ required: boolean; categories: ['IMAGE'] }>;
-    divisions: foundry.data.fields.NumberField<{ required: boolean }>;
+    divisions: foundry.data.fields.NumberField<{
+        initial: number;
+        min: number;
+        max: number;
+        integer: true;
+        nullable: false;
+    }>;
     rollTableAdjustments: foundry.data.fields.JSONField<{ initial: string; required: boolean }>;
 }

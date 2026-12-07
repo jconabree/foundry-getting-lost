@@ -77,13 +77,13 @@ export default class JournalLostMapResultPageSheet extends JournalTextPageSheet 
             .map((roll, index) => `${roll} (${coordinates.cardinalDirections[index]})`)
             .join(', ');
         context.coordinates = coordinates;
-        context.percent = (100 * 1) / Math.pow(2, context.system.divisions as number);
+        context.percent = (100 * 1) / Math.pow(2, context.system.divisions);
 
         return context;
     }
 
     _addDivisionLines(context: JournalLostMapResultPageSheetContext) {
-        const divisions = context.system.divisions!;
+        const divisions = context.system.divisions;
 
         const lineColors = [
             '#FF5733', // Vibrant Red-Orange
