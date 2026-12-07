@@ -25,7 +25,7 @@
   "foundry-getting-lost.settings.results-show-divisions.hint": "In result pages, divisions will be active by default",
   "foundry-getting-lost.result.pageName": "{name} - Result",
   "foundry-getting-lost.result.chatFlavor": "{name}: Lost Map roll",
-  "foundry-getting-lost.notifications.notReady": "This Lost Map needs a map image and between 1 and 6 divisions before it can be run.",
+  "foundry-getting-lost.notifications.notReady": "This Lost Map needs a map image and between 1 and {max} divisions before it can be run.",
   "foundry-getting-lost.notifications.notAllowed": "You do not have permission to run this Lost Map.",
   "foundry-getting-lost.notifications.createFailed": "Could not create the Lost Map result page.",
   "foundry-getting-lost.notifications.chatFailed": "The result page was created, but the roll could not be posted to chat.",

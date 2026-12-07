@@ -10,8 +10,8 @@ const t = (key: string, data?: Record<string, string>) => {
     return data ? (game.i18n?.format(full, data) ?? full) : (game.i18n?.localize(full) ?? full);
 };
 
-function notify(level: 'warn' | 'error', key: string) {
-    ui.notifications?.[level](t(key));
+function notify(level: 'warn' | 'error', key: string, data?: Record<string, string>) {
+    ui.notifications?.[level](t(key, data));
 }
 
 /**
@@ -129,6 +129,17 @@ async function run(
  * @returns The created result page, or null when nothing was created.
  */
 export async function runLostMap(page: JournalEntryPage): Promise<JournalEntryPage | null> {
+    try {
+        return await runChecked(page);
+    } catch (error) {
+        logger.error('Lost map run failed', error);
+        notify('error', 'notifications.createFailed');
+
+        return null;
+    }
+}
+
+async function runChecked(page: JournalEntryPage): Promise<JournalEntryPage | null> {
     const journal = page.parent;
 
     if (!journal || !game.user || !canRun(page, game.user)) {
@@ -140,7 +151,7 @@ export async function runLostMap(page: JournalEntryPage): Promise<JournalEntryPa
     const { mapImage, divisions } = page.system as { mapImage: unknown; divisions: unknown };
 
     if (!isReady(mapImage, divisions)) {
-        notify('warn', 'notifications.notReady');
+        notify('warn', 'notifications.notReady', { max: String(MAX_DIVISIONS) });
 
         return null;
     }
