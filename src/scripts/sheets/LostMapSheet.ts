@@ -82,6 +82,11 @@ export default class LostMapSheet extends Base<MapViewContext> {
         return !this._isEditorDirty();
     }
 
+    /** Re-renders the parent journal when the editor is autosaved (as the core prose-mirror sheet does). */
+    protected _onAutosave(): void {
+        void this.page.parent?.render(false);
+    }
+
     protected _isEditorDirty(): boolean {
         return Boolean(
             this.form

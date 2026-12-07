@@ -34,10 +34,10 @@ Options:
 - Flavor text
 
 ### Using the Lost Map
-Once your map has an image and 1 to 6 divisions, click the "Run Map" button. The button is shown to anyone who can edit the journal (GMs and Owners); players with Observer permission or lower do not see it. If the map is not ready (no image, or an invalid number of divisions), a warning is shown instead of running. Running a map will:
+Once your map has an image and 1 to 6 divisions, click the "Run Lost Map" button. The button is shown to anyone who can edit the journal (GMs and Owners); players with Observer permission or lower do not see it. If the map is not ready (no image, or an invalid number of divisions), a warning is shown instead of running. Running a map will:
 - Roll one d20 per division and post the roll to chat (default roll visibility)
 - Create a new page in the journal named "<map name> - Result", placed after the existing pages
-- Show the result page to players
+- Show the result page to players who can view the journal
 
 The module works with any game system; the D&D 5e journal styling is only applied when the world uses dnd5e. Existing Lost Map and Result pages keep working without any migration.
 

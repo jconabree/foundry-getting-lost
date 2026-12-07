@@ -6,7 +6,7 @@ Shared standards live in `.claude/rules/` (loaded automatically); this file cove
 
 Foundry VTT module "Getting Lost Helper" (id `foundry-getting-lost`). Adds two `JournalEntryPage` subtypes:
 
-- `foundry-getting-lost.lostMap`: map image + number of divisions (1-6) + flavor text. The "Run Map" button (shown to users who can update the parent journal) rolls `{divisions}d20`, creates a result page, posts the roll to chat and shows the page.
+- `foundry-getting-lost.lostMap`: map image + number of divisions (1-6) + flavor text. The "Run Lost Map" button (shown to users who can update the parent journal) rolls `{divisions}d20`, creates a result page, posts the roll to chat and shows the page.
 - `foundry-getting-lost.lostMapResult`: read-only page showing the map, the rolls (as compass quadrants), and the landing spot, with toggleable division lines.
 
 TypeScript, compiled with `tsc` to `dist/`. Target: Foundry v13 minimum, v14 verified. Intended to be system-agnostic (see Gotchas).
@@ -34,7 +34,7 @@ TypeScript, compiled with `tsc` to `dist/`. Target: Foundry v13 minimum, v14 ver
 - `src/scripts/sheets/`: AppV2 page sheet per subtype (`LostMapSheet`, `LostMapResultSheet`; both extend `JournalEntryPageHandlebarsSheet`) plus `src/scripts/sheets/shared.ts` (division line shaping, dnd5e class helper).
 - `test/models.test.mjs` and siblings: Node test runner suites against the compiled `dist/scripts`.
 - `src/scripts/logger.ts`: module logger (prefix `Getting Lost Helper`). Use it instead of `console.*`.
-- `src/templates/journal/`: Handlebars templates: map edit, map view, result view.
+- `src/templates/journal/`: Handlebars templates: map edit, map view, result edit, result view.
 - `src/styles/module.css`, `src/languages/en.json` (the only language file): copied verbatim to `dist/`.
 - `copyStatic.mjs`: copies every `src/*` folder except `src/scripts` into `dist/`.
 - `.github/workflows/main.yml`: on GitHub release, replaces tokens in `module.json`/`package.json`, runs `npm ci` and `npm run build:all`, zips `module.json README.md LICENSE dist/`.
@@ -75,12 +75,12 @@ Manual in Foundry (list for the user; never claim they pass until the user confi
 ## Gotchas
 
 - Edit `src/`, never `dist/`. `dist/` is git-ignored build output; the release CI rebuilds it.
-- `MAX_DIVISIONS` is 6 (model, sheet select and `lineColors` agree). The `divisions` field is `initial: 3`, non-nullable; existing pages with a missing value load as 3.
+- `MAX_DIVISIONS` is 6 (model, sheet select and the CSS palette `--fgl-division-1..6` agree). The `divisions` field is `initial: 3`, non-nullable; existing pages with a missing value load as 3.
 - System-agnostic: the `dnd5e2-journal` class is added to the sheets only when `game.system.id === 'dnd5e'`. Non-dnd5e worlds are unverified live.
 - `module.json`: `compatibility.minimum` is 13, `library` is boolean `false`, and `relationships.systems` is empty because the module is system-agnostic. Do not add a system requirement.
 - `module.json` `version` must stay the `#{VERSION}#` token; the release workflow fills it. Do not hard-code a version.
 - `package.json` also uses `#{VERSION}#`, so npm prints that string as the version. This is expected.
 - `LostMapResult` extends `LostMap` and inherits its schema; schema changes affect both subtypes and existing documents. Changing `defineSchema` or field names needs a migration plan; ask first.
-- `rollTableAdjustments` is stored as a JSON string but it is copied to result pages but nothing consumes it.
+- `rollTableAdjustments` is stored as a JSON string but it is copied to result pages and nothing consumes it.
 - Template paths are built from `dist/templates`, so templates only load after `npm run build:all`.
 - fvtt-types tracks Foundry types loosely; some casts (`as never`, `as unknown as`) in `src/scripts/logic/run-map.ts` are for that reason.

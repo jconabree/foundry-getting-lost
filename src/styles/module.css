@@ -1,3 +1,4 @@
+/* Overlay colours (divisions, marker) are fixed on purpose: they must stay visible on arbitrary map images, so they are not theme variables. */
 .fgl-lost-map-page {
     --fgl-division-1: #ff5733;
     --fgl-division-2: #33ff57;

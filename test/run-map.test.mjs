@@ -66,6 +66,9 @@ beforeEach(() => {
         }
     };
     globalThis.foundry = {
+        utils: {
+            escapeHTML: (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+        },
         documents: {
             collections: {
                 Journal: {
@@ -219,4 +222,13 @@ test('after an evaluate rejection a second run on the same page proceeds', async
     globalThis.Roll.prototype.evaluate = original;
     assert.notEqual(await runLostMap(page), null);
     assert.equal(page.parent.created.length, 1);
+});
+
+test('chat flavor escapes the page name', async () => {
+    const page = makePage();
+    page.name = 'A<b>&';
+    await runLostMap(page);
+    const [{ flavor }] = env.messages[0];
+    assert.ok(flavor.includes('A&lt;b&gt;&amp;'));
+    assert.ok(!flavor.includes('<b>'));
 });
