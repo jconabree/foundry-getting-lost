@@ -1,6 +1,7 @@
 {
   "name": "foundry-getting-lost",
   "version": "#{VERSION}#",
+  "type": "module",
   "description": "Foundry VTT Module",
   "repository": {
     "type": "git",
