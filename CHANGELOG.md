@@ -2,6 +2,15 @@
 - Unreleased
   - Raising minimum Foundry version to v13 (verified v14)
   - Removing dnd5e system requirement; the module is now system-agnostic
+  - Lost Map and Result pages rebuilt on the v14 ApplicationV2 journal page sheets
+  - Lost Maps now support up to 6 divisions (previously the limit was effectively 5)
+  - Running a Lost Map posts the roll to chat
+  - The Run button is only shown to users who can edit the journal, and a warning appears if the map has no image or an invalid number of divisions
+  - Result pages are named "<map name> - Result" and are placed last in the journal
+  - Fixed: flavour text secrets are only revealed to owners, and failures while running a map show a notification instead of failing silently
+  - The dnd5e journal styling is applied only on dnd5e worlds
+  - Added translation keys for all user-facing text, including notifications
+  - Existing pages need no migration
 - 1.0.0
   - Initial Release
     - Details on initial release

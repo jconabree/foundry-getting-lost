@@ -6,7 +6,7 @@ Shared standards live in `.claude/rules/` (loaded automatically); this file cove
 
 Foundry VTT module "Getting Lost Helper" (id `foundry-getting-lost`). Adds two `JournalEntryPage` subtypes:
 
-- `foundry-getting-lost.lostMap`: map image + number of divisions (1-5 in the sheet) + flavor text. The "Run Lost Map" button rolls `{divisions}d20` and creates a result page.
+- `foundry-getting-lost.lostMap`: map image + number of divisions (1-6) + flavor text. The "Run Map" button (shown to users who can update the parent journal) rolls `{divisions}d20`, creates a result page, posts the roll to chat and shows the page.
 - `foundry-getting-lost.lostMapResult`: read-only page showing the map, the rolls (as compass quadrants), and the landing spot, with toggleable division lines.
 
 TypeScript, compiled with `tsc` to `dist/`. Target: Foundry v13 minimum, v14 verified. Intended to be system-agnostic (see Gotchas).
@@ -14,21 +14,25 @@ TypeScript, compiled with `tsc` to `dist/`. Target: Foundry v13 minimum, v14 ver
 ## Commands
 
 - `npm ci`: install dependencies.
-- `npm run check`: lint (ESLint, type-aware), Prettier check, JSON validation of `module.json` and `src/languages/en.json`, and `tsc --noEmit`. Must exit 0 before every commit; CI runs the same command.
+- `npm run check`: lint (ESLint, type-aware), Prettier check, JSON validation of `module.json` and `src/languages/en.json`, `tsc --noEmit`, and the unit tests. Must exit 0 before every commit; CI runs the same command.
 - `npm run lint:fix` / `npm run format`: auto-fix lint and formatting.
 - `npm run build:all`: clean `dist/`, compile `src/scripts` via `tsc`, copy other `src/*` folders into `dist/`.
 - `npm run watch:all`: `tsc --watch` plus static-file copy on change.
 - `npm run typecheck` (`tsc --noEmit`): type check only. Must pass (`strict` is on).
-- No test suite (`npm test` is a placeholder that fails).
+- `npm run test`: `tsc` into `dist/`, then `node --test test/*.test.mjs` (unit tests for the pure logic, models, guard, registration and sheets). It rewrites `dist/scripts`.
 
 ## Layout
 
-- `src/scripts/module.ts`: entry point. `init` hook calls `settings.init()` and `lostMaps.init()`.
+- `src/scripts/module.ts`: entry point. The `init` hook (wrapped in `guard`) calls `settings.init()` and `registerModule()`.
+- `src/scripts/constants.ts`: module id, subtype ids, `MAX_DIVISIONS` (6), `ROOT_CLASS`, setting key.
+- `src/scripts/guard.ts`: wraps hook/action handlers so they log via the logger and never throw.
 - `src/scripts/registration.ts`: `registerModule()` registers the data models and sheets (called from the `init` hook).
 - `src/scripts/types.d.ts`: fvtt-types declarations for the two `JournalEntryPage` subtype models and the setting key.
+- `src/scripts/logic/`: pure logic: `src/scripts/logic/divisions.ts` (division lines), `src/scripts/logic/quadrant.ts` (roll to quadrant), `src/scripts/logic/run-map.ts` (`canRun`, `runLostMap`).
 - `src/scripts/settings.ts`: setting registration and typed get/set wrapper.
 - `src/scripts/models/`: `TypeDataModel`s for the map and the result (the result extends the map and adds `rollResult`).
-- `src/scripts/sheets/`: AppV2 page sheet per subtype (`LostMapSheet`, `LostMapResultSheet`; both extend `JournalEntryPageHandlebarsSheet`).
+- `src/scripts/sheets/`: AppV2 page sheet per subtype (`LostMapSheet`, `LostMapResultSheet`; both extend `JournalEntryPageHandlebarsSheet`) plus `src/scripts/sheets/shared.ts` (division line shaping, dnd5e class helper).
+- `test/models.test.mjs` and siblings: Node test runner suites against the compiled `dist/scripts`.
 - `src/scripts/logger.ts`: module logger (prefix `Getting Lost Helper`). Use it instead of `console.*`.
 - `src/templates/journal/`: Handlebars templates: map edit, map view, result view.
 - `src/styles/module.css`, `src/languages/en.json` (the only language file): copied verbatim to `dist/`.
@@ -38,17 +42,18 @@ TypeScript, compiled with `tsc` to `dist/`. Target: Foundry v13 minimum, v14 ver
 
 ## Foundry integration
 
-- Subtypes declared in `module.json` `documentTypes.JournalEntryPage` (`lostMap`, `lostMapResult`); both have `htmlFields: ["text"]` and `filePathFields.mapImage`.
-- `init` hook: `CONFIG.JournalEntryPage.dataModels` gets both models; `foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.JournalEntryPage, 'foundry-getting-lost', ...)` registers sheet ids `foundry-getting-lost.JournalLostMapPageSheet` and `foundry-getting-lost.JournalLostMapResultPageSheet`.
+- Subtypes declared in `module.json` `documentTypes.JournalEntryPage` (`lostMap`, `lostMapResult`); both have `filePathFields.mapImage`. Flavour text lives in core `text`, not a manifest html field.
+- `init` hook: `CONFIG.JournalEntryPage.dataModels` gets both models; `foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.JournalEntryPage, 'foundry-getting-lost', ...)` registers one sheet per subtype (`makeDefault: true`, `canConfigure: false`); sheet ids are `foundry-getting-lost.*`.
 - Setting `foundry-getting-lost.results-show-divisions` (world, boolean, default true): initial visibility of division lines on result pages.
-- Sheet actions (`data-action`): `runMap` (calls `runLostMap`), `toggleDivisions` (class toggle only, not persisted).
-- Result math: each roll picks a quadrant (`>= 10` south, `5 < r < 16` east); position halves per roll. Lines/coordinates are computed in the sheets and passed to templates as CSS custom properties.
+- Sheet actions (`data-action`): `runMap` (calls `runLostMap`; the button is disabled while a run is in progress, and `canRun`/readiness are re-checked), `toggleDivisions` (class toggle only, not persisted).
+- Result math: each roll picks a quadrant via `quadrantFor` (1-5 NW, 6-9 NE, 10-15 SE, 16-20 SW); position halves per roll. Lines/coordinates are computed in the sheets and passed to templates as CSS custom properties.
 - i18n keys: `foundry-getting-lost.*` in `src/languages/en.json`. CSS classes are prefixed `fgl-`.
-- Async hooks (`no-misused-promises`): use `Hooks.once('ready', () => { void onReady(); })` with try/catch inside `onReady`. Never mark the hook callback itself `async`, and never suppress `no-misused-promises` for it.
+- Async hooks (`no-misused-promises`): wrap the handler in `guard` and call it as `Hooks.once('init', () => { void onInit(); })`. Never mark the hook callback itself `async`, and never suppress `no-misused-promises` for it.
+- Running a map: result page is `"<name> - Result"` (`foundry-getting-lost.result.pageName`), `sort` is max existing sort plus `CONST.SORT_INTEGER_DENSITY`, the roll is posted with `roll.toMessage` at default visibility, then `Journal.show`. Failures show translated notifications.
 
 ## Known legacy patterns
 
-None remain in `src/`. (`package.json` copy-paste metadata, if still present, is a separate item.)
+None remain in `src/`.
 
 ## Verification checklist
 
@@ -60,24 +65,22 @@ Static (report actual output):
 
 Manual in Foundry (list for the user; never claim they pass until the user confirms):
 
-1. Enable the module in a world, no console errors or deprecation warnings on load.
-2. Create a Journal page of type "Lost Map". Edit map image, divisions, flavor text; changes persist after reload.
-3. Set divisions to 1, then to the maximum offered by the select (the model caps at 5; see Gotchas). Division lines render on the view.
-4. Click "Run Lost Map". A "<name> - Result" page is created and shown, with one roll per division, a marker at the matching quadrant, and the flavor text.
-5. Toggle "Show Divisions"/"Hide Divisions" on a map page and on a result page.
-6. Change the world setting "Show divisions in results"; open a result page and confirm the initial state follows it.
-7. Repeat 2-5 in a world with a non-dnd5e system (e.g. a generic or other system). The module must work without dnd5e.
-8. Open as a non-GM player with Observer/Owner permission; confirm what they can and cannot do.
+- B1. Create a Lost Map page; edit name, image, divisions, flavour text; save; reopen; try divisions 1 and 6.
+- B2. Run: roll appears in chat; result page is created last and shown; quadrant and division lines are correct; Show/Hide divisions toggle works.
+- B3. Every existing Lost Map / Result page in the world opens read-only and renders.
+- B4. dnd5e styling is present (non-dnd5e world unverified unless the user provides one).
+- B5. As an Observer: Run is hidden.
+- B6. Console on load: no `getting-lost` deprecation warnings.
 
 ## Gotchas
 
 - Edit `src/`, never `dist/`. `dist/` is git-ignored build output; the release CI rebuilds it.
-- The model allows 1-5 divisions (`LostMap.MAX_DIVISIONS = 5`), but the language file has a "6 division" label and `lineColors` has 6 colors. A 6-division map is not currently reachable from the sheet; do not assume it works.
-- System-agnostic is the goal (the module must work without dnd5e and declares no system requirement), but both sheets add the `dnd5e2-journal` CSS class unconditionally, so on other systems it is a dead class and the dnd5e styling is untested. Follow-up: apply it only when `game.system.id === "dnd5e"`.
+- `MAX_DIVISIONS` is 6 (model, sheet select and `lineColors` agree). The `divisions` field is `initial: 3`, non-nullable; existing pages with a missing value load as 3.
+- System-agnostic: the `dnd5e2-journal` class is added to the sheets only when `game.system.id === 'dnd5e'`. Non-dnd5e worlds are unverified live.
 - `module.json`: `compatibility.minimum` is 13, `library` is boolean `false`, and `relationships.systems` is empty because the module is system-agnostic. Do not add a system requirement.
 - `module.json` `version` must stay the `#{VERSION}#` token; the release workflow fills it. Do not hard-code a version.
 - `package.json` also uses `#{VERSION}#`, so npm prints that string as the version. This is expected.
 - `LostMapResult` extends `LostMap` and inherits its schema; schema changes affect both subtypes and existing documents. Changing `defineSchema` or field names needs a migration plan; ask first.
-- `rollTableAdjustments` is stored as a JSON string but nothing consumes it beyond a truthiness check in `_isRunAvailable`.
+- `rollTableAdjustments` is stored as a JSON string but it is copied to result pages but nothing consumes it.
 - Template paths are built from `dist/templates`, so templates only load after `npm run build:all`.
-- fvtt-types tracks Foundry types loosely; types for V1 sheets will disappear as the migration proceeds.
+- fvtt-types tracks Foundry types loosely; some casts (`as never`, `as unknown as`) in `src/scripts/logic/run-map.ts` are for that reason.
