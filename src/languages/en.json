@@ -18,5 +18,7 @@
   "foundry-getting-lost.sheet.divisionOption6": "6 division",
   "foundry-getting-lost.result.rolls": "Roll Results",
   "foundry-getting-lost.result.showDivisions": "Show Divisions",
-  "foundry-getting-lost.result.hideDivisions": "Hide Divisions"
+  "foundry-getting-lost.result.hideDivisions": "Hide Divisions",
+  "foundry-getting-lost.settings.results-show-divisions.name": "Show divisions in results",
+  "foundry-getting-lost.settings.results-show-divisions.hint": "In result pages, divisions will be active by default"
 }
