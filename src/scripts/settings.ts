@@ -1,9 +1,3 @@
-declare global {
-    interface SettingConfig {
-        'foundry-getting-lost.results-show-divisions': boolean;
-    }
-}
-
 const SETTINGS_ID = 'foundry-getting-lost';
 
 class Settings {
