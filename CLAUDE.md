@@ -2,6 +2,8 @@
 
 Shared standards live in `.claude/rules/` (loaded automatically); this file covers only what is specific to this package.
 
+Those files and the lint/CI configs are copies managed by the jconabree/foundry-standards repo: edit them there, then run tools/sync. Check this repo against it with `node ../foundry-standards/tools/check.mjs .` (CI runs the same check as `standards`).
+
 ## What this is
 
 Foundry VTT module "Getting Lost Helper" (id `foundry-getting-lost`). Adds two `JournalEntryPage` subtypes:
