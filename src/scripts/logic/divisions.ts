@@ -1,10 +1,14 @@
-export type DivisionLine = {
+export interface DivisionLine {
     orientation: 'vertical' | 'horizontal';
-    /** Fraction of the map edge, between 0 and 1. */
+    /**
+     * Fraction of the map edge, between 0 and 1.
+     */
     position: number;
-    /** Palette slot, 1-6. */
+    /**
+     * Palette slot, 1-6.
+     */
     colorIndex: number;
-};
+}
 
 /**
  * Builds the grid lines for a map with the given number of divisions.

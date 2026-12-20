@@ -34,12 +34,12 @@ export class LostMap<Schema extends LostMapSchema = LostMapSchema> extends found
 
 export type LostMapSpreadEven = 'even';
 export type LostMapSpreadCustom = 'custom';
-type LostMapQuadrantSpread = {
+interface LostMapQuadrantSpread {
     1: number;
     2: number;
     3: number;
     4: number;
-};
+}
 
 export interface LostMapRollTableAdjustment {
     type: LostMapSpreadEven | LostMapSpreadCustom;

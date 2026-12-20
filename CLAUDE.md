@@ -16,8 +16,8 @@ TypeScript, compiled with `tsc` to `dist/`. Target: Foundry v13 minimum, v14 ver
 ## Commands
 
 - `npm ci`: install dependencies.
-- `npm run check`: lint (ESLint, type-aware), Prettier check, JSON validation of `module.json` and `src/languages/en.json`, `tsc --noEmit`, and the unit tests. Must exit 0 before every commit; CI runs the same command.
-- `npm run lint:fix` / `npm run format`: auto-fix lint and formatting.
+- `npm run check`: ESLint (type-aware), Stylelint (`lint:css`), Prettier check, JSON validation of `module.json` and `src/languages/en.json`, `tsc --noEmit`, and the unit tests (which build `dist/scripts` first). Must exit 0 before every commit; CI runs the same command.
+- `npm run lint:fix` (ESLint and Stylelint) / `npm run format`: auto-fix lint and formatting.
 - `npm run build:all`: clean `dist/`, compile `src/scripts` via `tsc`, copy other `src/*` folders into `dist/`.
 - `npm run watch:all`: `tsc --watch` plus static-file copy on change.
 - `npm run typecheck` (`tsc --noEmit`): type check only. Must pass (`strict` is on).

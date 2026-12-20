@@ -2,13 +2,15 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import logger from '../dist/scripts/logger.js';
 
-logger.error = () => undefined;
-logger.warn = () => undefined;
+logger.error = () => {};
+logger.warn = () => {};
 
 const enrichCalls = [];
 const settingValues = { 'results-show-divisions': true };
 let notes = [];
 
+// FakeBase mirrors Foundry's sheet base class, so it keeps Foundry's member names and order.
+/* eslint-disable unicorn/prefer-private-class-fields, unicorn/consistent-class-member-order -- member names/order must match Foundry's API */
 class FakeBase {
     static DEFAULT_OPTIONS = { classes: ['journal-sheet'] };
     static EDIT_PARTS = {
@@ -37,12 +39,14 @@ class FakeBase {
     get rendered() {
         return true;
     }
+    editor = undefined; // set by tests
     form = { querySelector: () => this.editor };
     _canRender() {
         return true;
     }
     async _prepareContentContext() {}
 }
+/* eslint-enable unicorn/prefer-private-class-fields, unicorn/consistent-class-member-order -- end of Foundry mirror */
 
 globalThis.foundry = {
     applications: {
@@ -65,26 +69,32 @@ globalThis.game = {
     i18n: { localize: (k) => k, format: (k) => k },
     settings: { get: (_scope, key) => settingValues[key] },
 };
-globalThis.ui = { notifications: { warn: (m) => notes.push(m), error: (m) => notes.push(m) } };
-globalThis.CONST = { SORT_INTEGER_DENSITY: 100000 };
+globalThis.ui = {
+    notifications: {
+        warn: (m) => {
+            notes.push(m);
+        },
+        error: (m) => {
+            notes.push(m);
+        },
+    },
+};
+globalThis.CONST = { SORT_INTEGER_DENSITY: 100_000 };
 
 const { default: LostMapSheet } = await import('../dist/scripts/sheets/LostMapSheet.js');
 const { default: LostMapResultSheet } =
     await import('../dist/scripts/sheets/LostMapResultSheet.js');
 const { ROOT_CLASS } = await import('../dist/scripts/constants.js');
 
-function makePage({
-    owner = true,
-    canUpdate = true,
-    divisions = 3,
-    rollResult = [3, 12, 20],
-} = {}) {
+function makePage({ owner = true, canUpdate = true } = {}) {
+    const rollResult = [3, 12, 20];
+
     return {
         id: 'p1',
         name: 'Forest',
         isOwner: owner,
         text: { content: '<p>flavor</p>', format: 1 },
-        system: { mapImage: 'map.webp', divisions, rollResult, rollTableAdjustments: '{}' },
+        system: { mapImage: 'map.webp', divisions: 3, rollResult, rollTableAdjustments: '{}' },
         parent: {
             canUserModify: (_u, action) => canUpdate && action === 'update',
             pages: { contents: [] },
@@ -243,16 +253,17 @@ test('runMap action disables the button while running and re-enables it', async 
     assert.deepEqual(notes, ['foundry-getting-lost.notifications.notAllowed']);
 });
 
-test('toggleDivisions flips the active/visible classes within the sheet only', async () => {
-    const mk = () => {
-        const set = new Set();
-        return {
-            classList: {
-                toggle: (c) => (set.has(c) ? set.delete(c) : set.add(c)),
-                has: (c) => set.has(c),
-            },
-        };
+function mk() {
+    const set = new Set();
+    return {
+        classList: {
+            toggle: (c) => (set.has(c) ? set.delete(c) : set.add(c)),
+            has: (c) => set.has(c),
+        },
     };
+}
+
+test('toggleDivisions flips the active/visible classes within the sheet only', async () => {
     const lines = [mk(), mk()];
     const sheet = new LostMapResultSheet(makePage(), { mode: 'view' });
     Object.defineProperty(sheet, 'element', {
@@ -270,7 +281,9 @@ test('toggleDivisions flips the active/visible classes within the sheet only', a
 test('_onAutosave re-renders the parent journal', () => {
     const page = makePage();
     const calls = [];
-    page.parent.render = (force) => calls.push(force);
+    page.parent.render = (force) => {
+        calls.push(force);
+    };
     new LostMapSheet(page, { mode: 'edit' })._onAutosave('<p>x</p>');
     assert.deepEqual(calls, [false]);
 });
