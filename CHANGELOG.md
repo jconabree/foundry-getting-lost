@@ -11,6 +11,8 @@
   - The dnd5e journal styling is applied only on dnd5e worlds
   - Added translation keys for all user-facing text, including notifications
   - Existing pages need no migration
+  - Adopted the shared foundry-standards lint/format tooling (ESLint, Stylelint, Prettier)
+  - CSS classes `vertical`, `horizontal`, `inline-action`, `active-text` and `inactive-text` are renamed `fgl-vertical`, `fgl-horizontal`, `fgl-inline-action`, `fgl-active-text` and `fgl-inactive-text`; custom CSS targeting the old names needs updating
 - 1.0.0
   - Initial Release
     - Details on initial release

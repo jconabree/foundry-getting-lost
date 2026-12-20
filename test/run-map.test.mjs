@@ -31,9 +31,9 @@ function makePage({ pages = [], divisions = 3, mapImage = 'map.webp', owner = tr
 
 beforeEach(() => {
     env = { notes: [], messages: [], shown: [], rolls: [], showThrows: false, msgRejects: false };
-    logger.error = () => undefined;
-    logger.warn = () => undefined;
-    globalThis.CONST = { SORT_INTEGER_DENSITY: 100000 };
+    logger.error = () => {};
+    logger.warn = () => {};
+    globalThis.CONST = { SORT_INTEGER_DENSITY: 100_000 };
     globalThis.game = {
         user: { id: 'u1' },
         i18n: {
@@ -43,8 +43,12 @@ beforeEach(() => {
     };
     globalThis.ui = {
         notifications: {
-            warn: (m) => env.notes.push(['warn', m]),
-            error: (m) => env.notes.push(['error', m]),
+            warn: (m) => {
+                env.notes.push(['warn', m]);
+            },
+            error: (m) => {
+                env.notes.push(['error', m]);
+            },
         },
     };
     globalThis.ChatMessage = { getSpeaker: () => ({ alias: 'speaker' }) };
@@ -67,7 +71,8 @@ beforeEach(() => {
     };
     globalThis.foundry = {
         utils: {
-            escapeHTML: (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+            escapeHTML: (v) =>
+                v.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
         },
         documents: {
             collections: {
@@ -189,16 +194,17 @@ test('two concurrent runs on the same page create exactly one page and one messa
     assert.equal(page.parent.created.length, 2);
 });
 
+async function sortOf(pages) {
+    const page = makePage({ pages });
+    await runLostMap(page);
+    return page.parent.created[0].data[0].sort;
+}
+
 test('sort = max existing sort + density; with no pages or missing sorts it is a finite number', async () => {
-    const sortOf = async (pages) => {
-        const page = makePage({ pages });
-        await runLostMap(page);
-        return page.parent.created[0].data[0].sort;
-    };
-    assert.equal(await sortOf([{ sort: 100000 }, { sort: 300000 }, { sort: 200000 }]), 400000);
-    assert.equal(await sortOf([]), 100000);
-    assert.equal(await sortOf([{}, { sort: undefined }]), 100000);
-    assert.equal(await sortOf([{ sort: NaN }, { sort: 5 }]), 100005);
+    assert.equal(await sortOf([{ sort: 100_000 }, { sort: 300_000 }, { sort: 200_000 }]), 400_000);
+    assert.equal(await sortOf([]), 100_000);
+    assert.equal(await sortOf([{}, { sort: undefined }]), 100_000);
+    assert.equal(await sortOf([{ sort: NaN }, { sort: 5 }]), 100_005);
     assert.ok(Number.isFinite(await sortOf([{}])));
 });
 

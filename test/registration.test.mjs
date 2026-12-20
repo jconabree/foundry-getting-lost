@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+// Static-only shape mirrors Foundry's sheet base class, which the module extends.
+// eslint-disable-next-line unicorn/no-static-only-class -- stand-in for a Foundry base class
 class FakeBase {
     static DEFAULT_OPTIONS = {};
     static EDIT_PARTS = {};
@@ -13,7 +15,13 @@ globalThis.foundry = {
     abstract: { TypeDataModel: class {} },
     applications: {
         sheets: { journal: { JournalEntryPageHandlebarsSheet: FakeBase } },
-        apps: { DocumentSheetConfig: { registerSheet: (...args) => registered.push(args) } },
+        apps: {
+            DocumentSheetConfig: {
+                registerSheet: (...args) => {
+                    registered.push(args);
+                },
+            },
+        },
         ux: { TextEditor: { implementation: { enrichHTML: async (c) => c } } },
     },
     documents: { JournalEntryPage: FakeJournalEntryPage },

@@ -15,15 +15,15 @@
         </div>
         <div class="fgl-actions-row">
             <button type="button" class="fgl-button {{#if linesVisible}}active{{/if}}" data-action="toggleDivisions">
-                <span class="active-text">{{localize "foundry-getting-lost.result.hideDivisions"}}</span>
-                <span class="inactive-text">{{localize "foundry-getting-lost.result.showDivisions"}}</span>
+                <span class="fgl-active-text">{{localize "foundry-getting-lost.result.hideDivisions"}}</span>
+                <span class="fgl-inactive-text">{{localize "foundry-getting-lost.result.showDivisions"}}</span>
             </button>
         </div>
         <div class="fgl-lost-map-container">
             <div class="fgl-lost-map-wrapper">
                 <img src="{{system.mapImage}}" alt="{{name}}" />
                 {{#each lines}}
-                    <div class="fgl-lost-map-division fgl-division-{{colorIndex}} {{orientation}} {{#if ../linesVisible}}visible{{/if}}" style="--division-percent:{{percent}}%;"></div>
+                    <div class="fgl-lost-map-division fgl-division-{{colorIndex}} fgl-{{orientation}} {{#if ../linesVisible}}visible{{/if}}" style="--division-percent:{{percent}}%;"></div>
                 {{/each}}
                 <div class="fgl-lost-map-result" style="--result-percent:{{percent}}%;--result-top:{{coordinates.top}}%;--result-left:{{coordinates.left}}%;"></div>
             </div>

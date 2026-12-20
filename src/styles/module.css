@@ -6,7 +6,7 @@
     --fgl-division-4: #f7dc6f;
     --fgl-division-5: #af7ac5;
     --fgl-division-6: #48c9b0;
-    --fgl-marker-color: #ff00ff;
+    --fgl-marker-color: #f0f;
     --fgl-marker-outline: #000;
 
     .fgl-lost-map-wrapper {
@@ -33,44 +33,45 @@
         justify-content: end;
     }
 
-    .fgl-actions-row .fgl-button {
-        font-size: 0.75rem;
-    }
-
     .fgl-button {
         width: auto;
         margin-bottom: 0.625em;
     }
 
-    .fgl-button.inline-action {
+    .fgl-actions-row .fgl-button {
+        font-size: 0.75rem;
+    }
+
+    .fgl-button.fgl-inline-action {
         line-height: 1.25rem;
         font-size: 0.75rem;
         margin-left: 0.75rem;
         margin-bottom: 0;
     }
 
-    .fgl-button > span.inactive-text {
+    .fgl-button > span.fgl-inactive-text {
         display: block;
     }
 
-    .fgl-button > span.active-text {
+    .fgl-button > span.fgl-active-text {
         display: none;
     }
 
-    .fgl-button.active > span.inactive-text {
+    .fgl-button.active > span.fgl-inactive-text {
         display: none;
     }
 
-    .fgl-button.active > span.active-text {
+    .fgl-button.active > span.fgl-active-text {
         display: block;
     }
 
     .fgl-lost-map-division {
         display: none;
         position: absolute;
+
         --division-size: 2px;
 
-        &.horizontal {
+        &.fgl-horizontal {
             left: 0;
             top: var(--division-percent);
             width: 100%;
@@ -78,7 +79,7 @@
             transform: translateY(-50%);
         }
 
-        &.vertical {
+        &.fgl-vertical {
             left: var(--division-percent);
             top: 0;
             width: var(--division-size);
@@ -94,18 +95,23 @@
     .fgl-division-1 {
         background-color: var(--fgl-division-1);
     }
+
     .fgl-division-2 {
         background-color: var(--fgl-division-2);
     }
+
     .fgl-division-3 {
         background-color: var(--fgl-division-3);
     }
+
     .fgl-division-4 {
         background-color: var(--fgl-division-4);
     }
+
     .fgl-division-5 {
         background-color: var(--fgl-division-5);
     }
+
     .fgl-division-6 {
         background-color: var(--fgl-division-6);
     }
@@ -113,6 +119,7 @@
     .fgl-lost-map-result {
         box-sizing: border-box;
         position: absolute;
+
         /* Centre on the selected cell so the minimum size grows around it. */
         top: calc(var(--result-top) + var(--result-percent) / 2);
         left: calc(var(--result-left) + var(--result-percent) / 2);

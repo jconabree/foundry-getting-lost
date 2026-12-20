@@ -3,14 +3,19 @@ import logger from '../logger.js';
 
 const inFlight = new Set<string>();
 
-/** Localizes a module key; falls back to the key before i18n is ready. */
+/**
+ * Localizes a module key; falls back to the key before i18n is ready.
+ */
 const t = (key: string, data?: Record<string, string>) => {
     const full = `${MODULE_ID}.${key}`;
 
+    /* eslint-disable unicorn/no-optional-chaining-on-undeclared-variable -- `game` is a Foundry global; `?.` guards i18n not being ready */
     return data ? (game.i18n?.format(full, data) ?? full) : (game.i18n?.localize(full) ?? full);
+    /* eslint-enable unicorn/no-optional-chaining-on-undeclared-variable -- end of guarded block */
 };
 
 function notify(level: 'warn' | 'error', key: string, data?: Record<string, string>) {
+    // eslint-disable-next-line unicorn/no-optional-chaining-on-undeclared-variable -- `ui` is a Foundry global; `?.` guards notifications not being ready
     ui.notifications?.[level](t(key, data));
 }
 
@@ -29,13 +34,15 @@ function isReady(mapImage: unknown, divisions: unknown): boolean {
         typeof mapImage === 'string' &&
         mapImage !== '' &&
         typeof divisions === 'number' &&
-        Number.isInteger(divisions) &&
+        Number.isSafeInteger(divisions) &&
         divisions >= 1 &&
         divisions <= MAX_DIVISIONS
     );
 }
 
-/** One more than the highest existing page sort, always finite. */
+/**
+ * One more than the highest existing page sort, always finite.
+ */
 function nextSort(journal: JournalEntry): number {
     let max = 0;
 
@@ -58,6 +65,7 @@ async function createResultPage(
         divisions: number;
         rollTableAdjustments: unknown;
     };
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- fvtt-types types `name` as string; keep the runtime fallback
     const name = t('result.pageName', { name: page.name ?? '' });
     const data = {
         type: `${MODULE_ID}.${LOST_MAP_RESULT}`,
@@ -78,6 +86,7 @@ async function createResultPage(
             data,
         ] as never)) as unknown as JournalEntryPage[];
 
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- `created` is undefined if Foundry returns no documents
         return created ?? null;
     } catch (error) {
         logger.error('Could not create result page', error);
@@ -91,8 +100,9 @@ async function run(
     journal: JournalEntry,
 ): Promise<JournalEntryPage | null> {
     const { divisions } = page.system as { divisions: number };
-    const roll = await new Roll(`${divisions}d20`).evaluate();
+    const roll = await new Roll(`${String(divisions)}d20`).evaluate();
     const [dice] = roll.dice;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- a roll without dice terms has no `dice[0]`
     const results = (dice?.results ?? []).map(({ result }) => result);
 
     const resultPage = await createResultPage(page, journal, results);
@@ -106,6 +116,7 @@ async function run(
     try {
         await roll.toMessage({
             speaker: ChatMessage.getSpeaker(),
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- fvtt-types types `name` as string; keep the runtime fallback
             flavor: t('result.chatFlavor', { name: foundry.utils.escapeHTML(page.name ?? '') }),
         });
     } catch (error) {
@@ -142,6 +153,7 @@ export async function runLostMap(page: JournalEntryPage): Promise<JournalEntryPa
 async function runChecked(page: JournalEntryPage): Promise<JournalEntryPage | null> {
     const journal = page.parent;
 
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- fvtt-types types `game.user` as a non-constructed User
     if (!journal || !game.user || !canRun(page, game.user)) {
         notify('warn', 'notifications.notAllowed');
 

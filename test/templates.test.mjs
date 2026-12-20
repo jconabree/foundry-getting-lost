@@ -5,25 +5,27 @@ import { fileURLToPath } from 'node:url';
 
 const VOID = new Set(['img', 'input', 'br', 'hr', 'meta', 'link']);
 
-/** Counts top-level elements of a template after removing Handlebars comments and block tags. */
+/**
+Counts top-level elements of a template after removing Handlebars comments and block tags.
+*/
 function topLevelElements(source) {
     const text = source
-        .replace(/\{\{!--[\s\S]*?--\}\}/g, '')
-        .replace(/\{\{![\s\S]*?\}\}/g, '')
-        .replace(/\{\{[#/^][^}]*\}\}/g, '')
-        .replace(/\{\{[^}]*\}\}/g, 'x');
+        .replaceAll(/\{\{!--[\s\S]*?--\}\}/g, '')
+        .replaceAll(/\{\{![\s\S]*?\}\}/g, '')
+        .replaceAll(/\{\{[#/^][^}]*\}\}/g, '')
+        .replaceAll(/\{\{[^}]*\}\}/g, 'x');
     let depth = 0;
     let count = 0;
     let stray = '';
     let last = 0;
-    for (const match of text.matchAll(/<(\/?)([a-zA-Z][\w-]*)[^>]*?(\/?)>/g)) {
+    for (const match of text.matchAll(/<(\/?)([a-z][\w-]*)(?![\w-])[^>]*?(\/?)>/gi)) {
         if (depth === 0) stray += text.slice(last, match.index);
         last = match.index + match[0].length;
         const [, closing, name, selfClosing] = match;
         if (closing) depth--;
         else {
             if (depth === 0) count++;
-            if (!VOID.has(name.toLowerCase()) && !selfClosing) depth++;
+            if (!selfClosing && !VOID.has(name.toLowerCase())) depth++;
         }
     }
     stray += text.slice(last);
@@ -41,6 +43,7 @@ test('all four sheet templates are covered', () => {
 
 for (const name of templates) {
     test(`${name} renders exactly one root element`, () => {
-        assert.equal(topLevelElements(readFileSync(fileURLToPath(new URL(name, dir)), 'utf8')), 1);
+        const source = readFileSync(fileURLToPath(new URL(name, dir)), 'utf8');
+        assert.equal(topLevelElements(source), 1);
     });
 }

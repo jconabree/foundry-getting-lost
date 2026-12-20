@@ -19,7 +19,7 @@
                 <div class="fgl-lost-map-wrapper">
                     <img src="{{system.mapImage}}" alt="{{name}}" />
                     {{#each lines}}
-                        <div class="fgl-lost-map-division fgl-division-{{colorIndex}} {{orientation}}" style="--division-percent:{{percent}}%;"></div>
+                        <div class="fgl-lost-map-division fgl-division-{{colorIndex}} fgl-{{orientation}}" style="--division-percent:{{percent}}%;"></div>
                     {{/each}}
                 </div>
             {{else}}
@@ -27,9 +27,9 @@
             {{/if}}
             <div class="fgl-lost-map-label">
                 {{localize "foundry-getting-lost.sheet.divisions"}}: <span class="fgl-lost-map-value">{{system.divisions}}</span>
-                <button type="button" class="fgl-button inline-action" data-action="toggleDivisions">
-                    <span class="active-text">{{localize "foundry-getting-lost.result.hideDivisions"}}</span>
-                    <span class="inactive-text">{{localize "foundry-getting-lost.result.showDivisions"}}</span>
+                <button type="button" class="fgl-button fgl-inline-action" data-action="toggleDivisions">
+                    <span class="fgl-active-text">{{localize "foundry-getting-lost.result.hideDivisions"}}</span>
+                    <span class="fgl-inactive-text">{{localize "foundry-getting-lost.result.showDivisions"}}</span>
                 </button>
             </div>
         </div>

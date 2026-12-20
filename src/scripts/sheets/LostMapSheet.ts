@@ -17,7 +17,9 @@ interface MapViewContext extends LostMapContext {
     divisionChoices?: Record<string, string>;
 }
 
-/** Runs the map; the button stays disabled while the run is in progress. */
+/**
+ * Runs the map; the button stays disabled while the run is in progress.
+ */
 function onRunMap(this: LostMapSheet, _event: Event, target: HTMLElement) {
     return guard(async () => {
         const button = target as HTMLButtonElement;
@@ -38,7 +40,9 @@ function onToggleDivisions(this: LostMapSheet, _event: Event, target: HTMLElemen
     })();
 }
 
-/** Page sheet for the Lost Map subtype: edits the map and runs it from the view. */
+/**
+ * Page sheet for the Lost Map subtype: edits the map and runs it from the view.
+ */
 export default class LostMapSheet extends Base<MapViewContext> {
     static override DEFAULT_OPTIONS = {
         classes: [ROOT_CLASS, 'lost-map'],
@@ -69,7 +73,9 @@ export default class LostMapSheet extends Base<MapViewContext> {
         return withSystemClasses(super._initializeApplicationOptions(options));
     }
 
-    /** Skips re-renders that would discard unsaved flavour text (as the core prose-mirror sheet does). */
+    /**
+     * Skips re-renders that would discard unsaved flavour text (as the core prose-mirror sheet does).
+     */
     protected override _canRender(options: Parameters<Base['_canRender']>[0]) {
         if (
             (options as { resync?: boolean }).resync ||
@@ -82,9 +88,11 @@ export default class LostMapSheet extends Base<MapViewContext> {
         return !this._isEditorDirty();
     }
 
-    /** Re-renders the parent journal when the editor is autosaved (as the core prose-mirror sheet does). */
+    /**
+     * Re-renders the parent journal when the editor is autosaved (as the core prose-mirror sheet does).
+     */
     protected _onAutosave(): void {
-        void this.page.parent?.render(false);
+        this.page.parent?.render(false);
     }
 
     protected _isEditorDirty(): boolean {
@@ -108,18 +116,20 @@ export default class LostMapSheet extends Base<MapViewContext> {
         context.text = { content: page.text.content ?? '' };
 
         if (this.isView) {
-            context.canRun = game.user ? canRun(page, game.user) : false;
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- fvtt-types types `game.user` as a non-constructed User
+            context.canRun = Boolean(game.user && canRun(page, game.user));
             context.lines = divisionLinesContext(system.divisions);
             context.text.enriched =
                 await foundry.applications.ux.TextEditor.implementation.enrichHTML(
                     context.text.content,
+                    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- fvtt-types: `page` is a JournalEntryPage, not recognised as AnyDocument
                     { relativeTo: page, secrets: page.isOwner },
                 );
         } else {
             context.divisionChoices = Object.fromEntries(
                 Array.from({ length: MAX_DIVISIONS }, (_, index) => [
                     String(index + 1),
-                    `${MODULE_ID}.sheet.divisionOption${index + 1}`,
+                    `${MODULE_ID}.sheet.divisionOption${String(index + 1)}`,
                 ]),
             );
         }

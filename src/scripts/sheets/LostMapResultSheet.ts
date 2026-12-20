@@ -29,7 +29,9 @@ function onToggleDivisions(this: LostMapResultSheet, _event: Event, target: HTML
     })();
 }
 
-/** Read-only page sheet for the Lost Map Result subtype. */
+/**
+ * Read-only page sheet for the Lost Map Result subtype.
+ */
 export default class LostMapResultSheet extends Base<ResultContext> {
     static override DEFAULT_OPTIONS = {
         classes: [ROOT_CLASS, 'lost-map-result'],
@@ -82,18 +84,20 @@ export default class LostMapResultSheet extends Base<ResultContext> {
         context.text = {
             content,
             enriched: await foundry.applications.ux.TextEditor.implementation.enrichHTML(content, {
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- fvtt-types: `page` is a JournalEntryPage, not recognised as AnyDocument
                 relativeTo: page,
                 secrets: page.isOwner,
             }),
         };
         context.lines = divisionLinesContext(system.divisions);
-        context.linesVisible = Boolean(settings.getValue(SETTING_SHOW_DIVISIONS));
+        context.linesVisible = settings.getValue(SETTING_SHOW_DIVISIONS);
         context.rolls = system.rollResult.map((value, index) => {
             const quadrant = location.quadrants[index] ?? 'NW';
 
             return {
                 value,
                 quadrant,
+                // eslint-disable-next-line unicorn/no-optional-chaining-on-undeclared-variable -- `game` is a Foundry global; `?.` guards i18n not being ready
                 label: game.i18n?.localize(`${MODULE_ID}.quadrant.${quadrant}`) ?? quadrant,
             };
         });

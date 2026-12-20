@@ -15,16 +15,24 @@ export function quadrantFor(roll: number): Quadrant {
     return isEast ? 'NE' : 'NW';
 }
 
-export type RollLocation = {
-    /** Quadrant picked by each roll, in order. */
+export interface RollLocation {
+    /**
+     * Quadrant picked by each roll, in order.
+     */
     quadrants: Quadrant[];
-    /** Marker offset from the top edge, in percent of the map height. */
+    /**
+     * Marker offset from the top edge, in percent of the map height.
+     */
     top: number;
-    /** Marker offset from the left edge, in percent of the map width. */
+    /**
+     * Marker offset from the left edge, in percent of the map width.
+     */
     left: number;
-    /** Marker edge length, in percent of the map. */
+    /**
+     * Marker edge length, in percent of the map.
+     */
     size: number;
-};
+}
 
 /**
  * Narrows the landing spot roll by roll: each roll halves the square and moves into its quadrant.

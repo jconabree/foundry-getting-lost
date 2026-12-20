@@ -12,7 +12,8 @@ class Logger {
         const [message, ...rest] = data;
 
         if (typeof message === 'string') {
-            return console.log(this.prefix(message), ...rest);
+            console.log(this.prefix(message), ...rest);
+            return;
         }
 
         console.log(...data);
@@ -22,7 +23,8 @@ class Logger {
         const [message, ...rest] = data;
 
         if (typeof message === 'string') {
-            return console.error(this.prefix(message), ...rest);
+            console.error(this.prefix(message), ...rest);
+            return;
         }
 
         console.error(...data);
@@ -32,7 +34,8 @@ class Logger {
         const [message, ...rest] = data;
 
         if (typeof message === 'string') {
-            return console.warn(this.prefix(message), ...rest);
+            console.warn(this.prefix(message), ...rest);
+            return;
         }
 
         console.warn(...data);

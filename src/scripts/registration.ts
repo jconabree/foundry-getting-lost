@@ -4,7 +4,9 @@ import { LostMapResult } from './models/LostMapResult.js';
 import LostMapResultSheet from './sheets/LostMapResultSheet.js';
 import LostMapSheet from './sheets/LostMapSheet.js';
 
-/** Registers the data models and page sheets. Call from the `init` hook. */
+/**
+ * Registers the data models and page sheets. Call from the `init` hook.
+ */
 export function registerModule(): void {
     Object.assign(CONFIG.JournalEntryPage.dataModels, {
         [`${MODULE_ID}.${LOST_MAP}`]: LostMap,
