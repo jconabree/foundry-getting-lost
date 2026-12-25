@@ -28,7 +28,6 @@ export function divisionLinesContext(divisions: number): DivisionLineContext[] {
 export function withSystemClasses<T extends { classes: string[]; viewClasses: string[] }>(
     options: T,
 ): T {
-    // eslint-disable-next-line unicorn/no-optional-chaining-on-undeclared-variable -- `game` is a Foundry global; `?.` guards system not being ready
     if (game.system?.id === 'dnd5e') {
         options.classes = [...options.classes, 'dnd5e2-journal'];
         options.viewClasses = [...options.viewClasses, 'dnd5e2-journal'];

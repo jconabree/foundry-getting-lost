@@ -116,13 +116,11 @@ export default class LostMapSheet extends Base<MapViewContext> {
         context.text = { content: page.text.content ?? '' };
 
         if (this.isView) {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- fvtt-types types `game.user` as a non-constructed User
             context.canRun = Boolean(game.user && canRun(page, game.user));
             context.lines = divisionLinesContext(system.divisions);
             context.text.enriched =
                 await foundry.applications.ux.TextEditor.implementation.enrichHTML(
                     context.text.content,
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- fvtt-types: `page` is a JournalEntryPage, not recognised as AnyDocument
                     { relativeTo: page, secrets: page.isOwner },
                 );
         } else {

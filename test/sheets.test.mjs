@@ -10,7 +10,6 @@ const settingValues = { 'results-show-divisions': true };
 let notes = [];
 
 // FakeBase mirrors Foundry's sheet base class, so it keeps Foundry's member names and order.
-/* eslint-disable unicorn/prefer-private-class-fields, unicorn/consistent-class-member-order -- member names/order must match Foundry's API */
 class FakeBase {
     static DEFAULT_OPTIONS = { classes: ['journal-sheet'] };
     static EDIT_PARTS = {
@@ -46,7 +45,6 @@ class FakeBase {
     }
     async _prepareContentContext() {}
 }
-/* eslint-enable unicorn/prefer-private-class-fields, unicorn/consistent-class-member-order -- end of Foundry mirror */
 
 globalThis.foundry = {
     applications: {
