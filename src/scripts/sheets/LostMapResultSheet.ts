@@ -84,7 +84,6 @@ export default class LostMapResultSheet extends Base<ResultContext> {
         context.text = {
             content,
             enriched: await foundry.applications.ux.TextEditor.implementation.enrichHTML(content, {
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- fvtt-types: `page` is a JournalEntryPage, not recognised as AnyDocument
                 relativeTo: page,
                 secrets: page.isOwner,
             }),
@@ -97,7 +96,6 @@ export default class LostMapResultSheet extends Base<ResultContext> {
             return {
                 value,
                 quadrant,
-                // eslint-disable-next-line unicorn/no-optional-chaining-on-undeclared-variable -- `game` is a Foundry global; `?.` guards i18n not being ready
                 label: game.i18n?.localize(`${MODULE_ID}.quadrant.${quadrant}`) ?? quadrant,
             };
         });
